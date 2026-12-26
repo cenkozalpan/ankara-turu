@@ -6,9 +6,9 @@
 <meta name="robots" content="noindex">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Ankara Turu">
-<meta name="theme-color" content="#1c3460">
+<meta name="theme-color" content="#0d1420">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Ankara Turu</title>
@@ -23,11 +23,13 @@
    LAYOUT: game fills screen; move stick left, turn/altitude stick right, radar and menu top right */
 :root{color-scheme:light dark;--panel:rgba(255,249,238,.93);--ink:#1f2a37;--acc:#e30a17;--acc2:#2b6cb0;--simit:#b8722e}
 :root{--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right)}
-.rot{--sl:env(safe-area-inset-top);--sr:env(safe-area-inset-bottom);--st:env(safe-area-inset-right);--sb:env(safe-area-inset-left)}
+.rot90{--sl:env(safe-area-inset-top);--sr:env(safe-area-inset-bottom);--st:env(safe-area-inset-right);--sb:env(safe-area-inset-left)}
+.rot180{--sl:env(safe-area-inset-right);--sr:env(safe-area-inset-left);--st:env(safe-area-inset-bottom);--sb:env(safe-area-inset-top)}
+.rot270{--sl:env(safe-area-inset-bottom);--sr:env(safe-area-inset-top);--st:env(safe-area-inset-left);--sb:env(safe-area-inset-right)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#9fc3dc;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
+html{min-height:calc(100% + env(safe-area-inset-top))}html,body{margin:0;height:100%;overflow:hidden;background:#0d1420;font-family:Fredoka,system-ui,sans-serif;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
 #root{position:fixed;top:0;left:0;width:100vw;height:100vh;overflow:hidden}
-.rot #root{transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}
+#root{transform-origin:0 0}
 #game,#game canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 button{font-family:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -234,12 +236,21 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,D2R=Math.
 let seed=23;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const touch=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
-let wantLand=store.get('st-land')!=='off',ROT=false,VW=innerWidth,VH=innerHeight,onLayout=null;
-function layout(){ROT=touch&&wantLand&&innerHeight>innerWidth;VW=ROT?innerHeight:innerWidth;VH=ROT?innerWidth:innerHeight;
-  const r=$('root');r.style.width=VW+'px';r.style.height=VH+'px';const h=document.documentElement;
-  h.classList.toggle('rot',ROT);h.classList.toggle('narrow',VW<=560);h.classList.toggle('short',VH<=480);if(onLayout)onLayout()}
-addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,250));layout();
-const toLocal=(dx,dy)=>ROT?[dy,-dx]:[dx,dy];
+/* ekran yönü kilidi: ORI = oyunun cihaza göre sabit yönü (90 yatay, 270 ters yatay, 0 dikey); sayfa cihazla dönünce oyun ters yönde çevrilir */
+let ORI=store.get('st-land')==='off'?0:store.get('st-ori')==='270'?270:90,wantLand=ORI!==0,ROT=0,VW=innerWidth,VH=innerHeight,onLayout=null;
+const devAng=()=>{const a=typeof window.orientation==='number'?window.orientation:(screen.orientation&&typeof screen.orientation.angle==='number'?screen.orientation.angle:0);return ((a%360)+360)%360};
+/* iPhone ana ekran uygulaması: durum çubuğu saydamken innerHeight çubuk kadar (47 pt) eksik bildirilir; altta boş bant kalmasın diye ekran boyu kullanılır */
+const STANDA=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,sfP=document.createElement('div');sfP.style.cssText='position:fixed;top:0;left:0;width:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';document.body&&document.body.appendChild(sfP);
+const boyH=(w,h)=>{if(!STANDA||!(h>w))return h;const S=Math.max(screen.width||0,screen.height||0),ek=S-h,st=sfP.offsetHeight||0;return ek>0&&st>0&&ek<=st+1?S:h};
+function layout(){const w=innerWidth,h9=boyH(w,innerHeight),a=devAng();wantLand=ORI!==0;
+  /* dikey doğan cihaz (telefon): açı ile sayfa biçimi tutarlıysa tam kilit; değilse (tablet, gömülü çerçeve, bilgisayar) yalnız sayfa biçimine bak */
+  if(!touch)ROT=0;else if(w!==h9&&(a%180===0)===(h9>w))ROT=(ORI-a+360)%360;else ROT=wantLand&&h9>w?90:0;
+  const yan=ROT%180!==0;VW=yan?h9:w;VH=yan?w:h9;
+  const r=$('root');r.style.width=VW+'px';r.style.height=VH+'px';r.style.transform=ROT===90?`translateX(${w}px) rotate(90deg)`:ROT===180?`translate(${w}px,${h9}px) rotate(180deg)`:ROT===270?`translateY(${h9}px) rotate(270deg)`:'none';const h=document.documentElement;
+  h.classList.toggle('rot',ROT!==0);for(const k of [90,180,270])h.classList.toggle('rot'+k,ROT===k);h.classList.toggle('narrow',VW<=560);h.classList.toggle('short',VH<=480);if(onLayout)onLayout()}
+const layout2=()=>{layout();setTimeout(layout,120);setTimeout(layout,450)};
+addEventListener('resize',layout);addEventListener('orientationchange',layout2);if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',layout2);layout();
+const toLocal=(dx,dy)=>ROT===90?[dy,-dx]:ROT===180?[-dx,-dy]:ROT===270?[-dy,dx]:[dx,dy];
 if(!window.THREE)$('start').textContent='3D motoru yüklenemedi. Sayfayı yenile.';
 else setTimeout(()=>{try{init()}catch(err){$('start').textContent='Bir hata oldu: '+err.message;console.error(err)}},50);
 
@@ -14539,9 +14550,9 @@ function drawMap(){if(RWREADY&&RW.drawMap())return;const s=MS_/VIEW,cx=(P.x-BX0)
 
 function size(){renderer.setSize(VW,VH,false);camera.aspect=VW/VH;camera.updateProjectionMatrix();sizeMap();if(ppOn()){const v=renderer.getDrawingBufferSize(new THREE.Vector2());PP.size(v.x,v.y)}}
 onLayout=()=>size();size();
-const oriTxt=()=>$('oriB').textContent='Ekran: '+(wantLand?'Yatay':'Dikey');oriTxt();
+const oriTxt=()=>$('oriB').textContent='Ekran: '+(ORI===90?'Yatay':ORI===270?'Yatay (ters)':'Dikey');oriTxt();
 const csL=()=>$('csB').textContent='Hız: '+(CS<.5?'Yavaş':CS<.8?'Normal':'Hızlı');csL();$('csB').addEventListener('click',()=>{CS=CS<.5?.6:CS<.8?1:.4;store.set('ank-cs',String(CS));csL()});
-$('oriB').addEventListener('click',()=>{wantLand=!wantLand;store.set('st-land',wantLand?'on':'off');layout();oriTxt()});
+$('oriB').addEventListener('click',()=>{ORI=ORI===90?270:ORI===270?0:90;store.set('st-land',ORI?'on':'off');store.set('st-ori',ORI);layout();oriTxt()});
 
 /* ================= main loop ================= */
 applyTod();regenEnv();
@@ -14663,8 +14674,9 @@ function goFull(quiet){const de=document.documentElement,req=de.requestFullscree
 function exitFull(){const ex=document.exitFullscreen||document.webkitExitFullscreen;try{const p=ex&&ex.call(document);if(p&&p.catch)p.catch(()=>{})}catch(_){}}
 const fsTxt=()=>{$('fsB').textContent=fsEl()?'Küçült':'Tam ekran';setTimeout(layout,200)};
 document.addEventListener('fullscreenchange',fsTxt);document.addEventListener('webkitfullscreenchange',fsTxt);
+if(STANDA||!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))$('fsB').style.display='none';
 $('fsB').addEventListener('click',()=>fsEl()?exitFull():goFull(false));
-stb.addEventListener('click',()=>{if(touch&&wantLand)goFull(true);$('overlay').classList.add('hide');running=true;audioInit();if(REAL){a10Begin();a11Begin();RW.begin()}else{a8Begin();a10Begin();a11Begin()}});
+stb.addEventListener('click',()=>{if(touch&&wantLand){const a=devAng();if(innerWidth>innerHeight&&(a===90||a===270)&&a!==ORI){ORI=a;store.set('st-ori',a);layout();oriTxt()}goFull(true)}$('overlay').classList.add('hide');running=true;audioInit();if(REAL){a10Begin();a11Begin();RW.begin()}else{a8Begin();a10Begin();a11Begin()}});
 }
 }
 </script>
