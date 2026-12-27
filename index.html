@@ -9636,16 +9636,34 @@ normal=normalize(mix(normal,normalize((viewMatrix*vec4(g3.x*a3*2.0,1.0,g3.y*a3*2
       for(const side of [1,-1]){const k=G.pos.length/3;for(const [cu,cv] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const X=px+(ux*cu+vx*cv)*h,Y=py+(uy*cu+vy*cv)*h,Z=pz+(uz*cu+vz*cv)*h;G.pos.push(X,Y,Z);
           let ax=(X-x)/r*.6+(X-cx)*.25,ay=(Y-y)/r*.6+(Y-cy)*.25+.25,az=(Z-z)/r*.6+(Z-cz)*.25;const al=Math.hypot(ax,ay,az)||1;G.nrm.push(ax/al,ay/al,az/al);G.uv.push(cu*.5+.5,cv*.5+.5);G.reg.push(reg)}
         if(side>0)G.idx.push(k,k+1,k+2,k,k+2,k+3);else G.idx.push(k,k+2,k+1,k,k+3,k+2)}}}
-  /* 0 · geniş yapraklı: gövde, 4 ana dal, her birinde 2 ikincil dal; dal uçlarında yaprak kümeleri */
-  function a31broad(seed){let s=seed;const R=()=>{s=(s*16807)%2147483647;return s/2147483647};const T=a31G(),C=a31G(),K=a31G(),cl=[];
-    const tH=2.5+R()*.5;a31add(T,a31tube([0,-.2,0],[0,tH+.25,0],.2,.13,6));
-    for(let i=0;i<4;i++){const az=i/4*6.283+R()*.6,el=.55+R()*.35,L1=2.1+R()*.6,y0=tH-.35*R(),d=[Math.sin(el)*Math.cos(az),Math.cos(el),Math.sin(el)*Math.sin(az)],p1=[d[0]*L1,y0+d[1]*L1,d[2]*L1];
-      a31add(T,a31tube([0,y0,0],p1,.11,.065,4));
-      for(let j=0;j<2;j++){const az2=az+(j?.55:-.55)+(R()-.5)*.3,el2=Math.max(.2,Math.min(1.2,el+(R()-.4)*.5)),L2=1.2+R()*.5,d2=[Math.sin(el2)*Math.cos(az2),Math.cos(el2),Math.sin(el2)*Math.sin(az2)],p2=[p1[0]+d2[0]*L2,p1[1]+d2[1]*L2,p1[2]+d2[2]*L2];
-        a31add(T,a31tube(p1,p2,.06,.025,3));cl.push([p2[0]*.9,p2[1]-.15,p2[2]*.9,1.05+R()*.3])}}
-    cl.push([(R()-.5)*.4,Math.max(...cl.map(c=>c[1]))+.45,(R()-.5)*.4,1.15+R()*.2]);a31cards(C,cl,4,R,0);
-    const my=cl.reduce((a,c)=>a+c[1],0)/cl.length,mr=Math.max(...cl.map(c=>Math.hypot(c[0],c[2])));a31add(K,a31blob(0,my-.1,0,mr*.78,1.15,seed));a31add(K,a31blob((R()-.5)*.5,my+.9,(R()-.5)*.5,mr*.5,.8,seed+11));
-    return {trunk:T,cards:C,core:K}}
+  /* ================= A46 · geniş yapraklı ağaç iskeleti: kıvrımlı sürgün boru, dört kademe dal =================
+     Aynı iskeletten iki ağ: yakın (ince dallar dahil) ve uzak (gövde, ana ve ikincil dal). Dal ucu kartları dalın yönünde açılır. */
+  function a46boru(G,pts,rs,S){const n=pts.length,P=[],I=[];let u=null;for(let i=0;i<n;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)];let d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];const L=Math.hypot(...d)||1;d=d.map(v=>v/L);if(!u)u=Math.abs(d[1])<.9?[0,1,0]:[1,0,0];const dt=u[0]*d[0]+u[1]*d[1]+u[2]*d[2];u=[u[0]-d[0]*dt,u[1]-d[1]*dt,u[2]-d[2]*dt];const ul=Math.hypot(...u)||1;u=u.map(v=>v/ul);const v=[u[1]*d[2]-u[2]*d[1],u[2]*d[0]-u[0]*d[2],u[0]*d[1]-u[1]*d[0]];
+      for(let k=0;k<=S;k++){const q=k/S*6.283,c=Math.cos(q)*rs[i],s=Math.sin(q)*rs[i];P.push(pts[i][0]+u[0]*c+v[0]*s,pts[i][1]+u[1]*c+v[1]*s,pts[i][2]+u[2]*c+v[2]*s)}}
+    for(let i=0;i<n-1;i++)for(let k=0;k<S;k++){const a=i*(S+1)+k,b=a+S+1;I.push(a,b,a+1,a+1,b,b+1)}a31add(G,{pos:P,nrm:smoothNormals(P,I),idx:I})}
+  function a46kart(C,c,d,r,n,R,mrk){/* c: dal ucu, d: dal yönü */const cap=(v)=>{const l=Math.hypot(...v)||1;return v.map(q=>q/l)};for(let i=0;i<n;i++){const a=i/n*6.283+R()*1.2,sp=i===0?.15:.75+R()*.5;let t=Math.abs(d[1])<.9?[d[2],0,-d[0]]:[1,0,0];t=cap(t);const b=[d[1]*t[2]-d[2]*t[1],d[2]*t[0]-d[0]*t[2],d[0]*t[1]-d[1]*t[0]],o=cap([d[0]+(t[0]*Math.cos(a)+b[0]*Math.sin(a))*sp,d[1]+(t[1]*Math.cos(a)+b[1]*Math.sin(a))*sp+.18,d[2]+(t[2]*Math.cos(a)+b[2]*Math.sin(a))*sp]);
+      const w0=cap([R()-.5,R()-.5,R()-.5]);let w=[o[1]*w0[2]-o[2]*w0[1],o[2]*w0[0]-o[0]*w0[2],o[0]*w0[1]-o[1]*w0[0]];w=cap(w);const h=r*(1.75+R()*.5),hw=r*(.92+R()*.2),B0=[c[0]-o[0]*r*.32,c[1]-o[1]*r*.32,c[2]-o[2]*r*.32];
+      for(const sd of [1,-1]){const k=C.pos.length/3;for(const [cu,cv] of [[-1,0],[1,0],[1,1],[-1,1]]){const X=B0[0]+w[0]*cu*hw+o[0]*cv*h,Y=B0[1]+w[1]*cu*hw+o[1]*cv*h,Z=B0[2]+w[2]*cu*hw+o[2]*cv*h;C.pos.push(X,Y,Z);const m=cap([(X-c[0])/r*.5+(X-mrk[0])*.28,(Y-c[1])/r*.5+(Y-mrk[1])*.28+.5,(Z-c[2])/r*.5+(Z-mrk[2])*.28]);C.nrm.push(...m);C.uv.push(cu*.5+.5,cv);C.reg.push(0)}if(sd>0)C.idx.push(k,k+1,k+2,k,k+2,k+3);else C.idx.push(k,k+2,k+1,k,k+3,k+2)}}}
+  function a31broad(seed){let s=seed;const R=()=>{s=(s*16807)%2147483647;return s/2147483647};const T=a31G(),N=a31G(),C=a31G(),K=a31G(),uc=[],cap=v=>{const l=Math.hypot(...v)||1;return v.map(q=>q/l)};
+    const cizgi=(p,d,L,n,yuk,dal)=>{const o=[p];let q=p.slice(),e=d.slice();for(let i=0;i<n;i++){e=cap([e[0]+(R()-.5)*dal,e[1]+yuk/n+(R()-.5)*dal*.6,e[2]+(R()-.5)*dal]);q=[q[0]+e[0]*L/n,q[1]+e[1]*L/n,q[2]+e[2]*L/n];o.push(q)}return {o,e}},ara=(o,t)=>{const u=t*(o.length-1),i=Math.min(o.length-2,u|0),f=u-i;return o[i].map((v,k)=>v+(o[i+1][k]-v)*f)};
+    /* gövde: kökte geniş, hafif eğri */const g=[[0,-.25,0],[.0,.12,0],[.02,.7,.01],[.05,1.6,-.02],[.02,2.5,.03],[-.05,3.4,.05],[-.02,4.3,.02]],gr=[.36,.255,.19,.165,.145,.095,.05];a46boru(N,g,gr,9);a46boru(T,[g[0],g[1],g[2],g[4],g[6]],[gr[0],gr[1],gr[2],gr[4],gr[6]],6);
+    for(let i=0;i<6;i++){const lid=i===5,az=i*2.4+R()*.5,y0=lid?4.2:2.05+i*.36+R()*.2,el=lid?.12:.98-i*.12+R()*.12,p0=ara([g[3],g[4],g[5],g[6]],Math.min(1,Math.max(0,(y0-1.6)/2.7))),L1=lid?1.3:2.35+R()*.55-i*.12,r1=lid?.05:.088-i*.006,d=[Math.sin(el)*Math.cos(az),Math.cos(el),Math.sin(el)*Math.sin(az)];
+      const A1=cizgi(p0,d,L1,4,.5,.34),o=A1.o;a46boru(N,o,[r1,r1*.82,r1*.66,r1*.5,r1*.34],6);a46boru(T,[o[0],o[2],o[4]],[r1,r1*.66,r1*.34],4);uc.push([o[4],A1.e]);
+      const n2=lid?2:3;for(let j=0;j<n2;j++){const t=.42+j*.24,p=ara(o,t),dr=cap([o[4][0]-o[0][0],o[4][1]-o[0][1],o[4][2]-o[0][2]]),sg=j%2?1:-1,e2=cap([dr[0]*.62-dr[2]*sg*.85+(R()-.5)*.3,dr[1]*.6+.3+(R()-.5)*.4,dr[2]*.62+dr[0]*sg*.85+(R()-.5)*.3]),L2=1.45-t*.45+R()*.35,r2=r1*.44,A2=cizgi(p,e2,L2,3,.3,.4),q=A2.o;a46boru(N,q,[r2,r2*.78,r2*.56,r2*.3],4);a46boru(T,[q[0],q[3]],[r2,r2*.4],3);uc.push([q[3],A2.e]);
+        for(let k=0;k<3;k++){const p3=ara(q,.4+k*.27),s3=k%2?1:-1,e3=cap([A2.e[0]*.6-A2.e[2]*s3*.8+(R()-.5)*.5,A2.e[1]*.5+.25+(R()-.5)*.6,A2.e[2]*.6+A2.e[0]*s3*.8+(R()-.5)*.5]),A3=cizgi(p3,e3,.55+R()*.35,2,.2,.5);a46boru(N,A3.o,[r2*.42,r2*.3,r2*.14],3)}}}
+    const mrk=[0,1,2].map(k=>uc.reduce((a,q)=>a+q[0][k],0)/uc.length);uc.forEach(([p,e],i)=>a46kart(C,p,e,.86+R()*.24,i%3===0?4:3,R,mrk));
+    const mr=Math.max(...uc.map(q=>Math.hypot(q[0][0],q[0][2])));a31add(K,a31blob(0,mrk[1]+.25,0,mr*.56,.95,seed));a31add(K,a31blob((R()-.5)*.5,mrk[1]+1.1,(R()-.5)*.5,mr*.4,.75,seed+11));return {trunk:T,near:N,cards:C,core:K}}
+  /* dal ucu dokusu: alttan çıkan sap, iki yana sırayla açılan ince dallar ve tomurcuklar (256 × 256 birim) */
+  function a46dal(g,R,X,Y){g.lineCap='round';g.lineJoin='round';const f=(x,y,a,L,w,k)=>{const n=k?7:4,ren=v=>`rgb(${v+20|0},${v+2|0},${v-20|0})`,P=[[x,y]];let q=a;for(let i=0;i<n;i++){q+=(R()-.5)*.24+(k===0?0:0);x+=Math.cos(q)*L/n;y+=Math.sin(q)*L/n;P.push([x,y])}
+        for(let i=0;i<n;i++){g.strokeStyle=ren(98+R()*26);g.lineWidth=Math.max(1.15,w*(1-i/n*.62));g.beginPath();g.moveTo(...P[i]);g.lineTo(...P[i+1]);g.stroke()}
+        if(k>0)for(let i=1;i<=n;i++){const s=i%2?1:-1,t=1-i/n;for(const z of i===n?[.8,-.8]:[s,...(R()<.16?[-s]:[])])f(P[i][0],P[i][1],q+z*(.55+R()*.3),L*(k===2?.26+.24*t:.34)*(.8+R()*.4),Math.max(1.1,w*.55),k-1)}
+        else{g.fillStyle=ren(84);g.beginPath();g.ellipse(P[n][0],P[n][1],1.9,1.2,q,0,6.3);g.fill()}};
+    g.save();g.beginPath();g.rect(X+3,Y+3,250,250);g.clip();for(const [dx,a,L] of [[0,-Math.PI/2,205],[-9,-Math.PI/2-.55,150],[9,-Math.PI/2+.55,150]])f(X+128+dx,Y+252,a,L,4.2,2);g.restore()}
+  /* yapraklı dal ucu (sol üst bölge): dal boyunca öbek öbek yaprak, kenarda boşluklar; nötr ton, rengi örnek verir */
+  function a46yaprak(g,R,X,Y){const pt=[],f=(x,y,a,L,k)=>{const n=k?6:3;for(let i=1;i<=n;i++){a+=(R()-.5)*.3;x+=Math.cos(a)*L/n;y+=Math.sin(a)*L/n;pt.push([x,y,a]);if(k>0){const s=i%2?1:-1;f(x,y,a+s*(.6+R()*.35),L*(k===2?.42-.03*i:.42),k-1);if(i===n)f(x,y,a-s*.7,L*.26,k-1)}}};
+    g.save();g.beginPath();g.rect(X+3,Y+3,250,250);g.clip();for(const [dx,a,L] of [[0,-1.5708,178],[-10,-2.2,136],[10,-.94,136]])f(X+128+dx,Y+250,a,L,2);
+    const yp=(x,y,a,z,l)=>{g.save();g.translate(x,y);g.rotate(a);g.fillStyle=`hsl(${62+R()*34},${6+R()*10}%,${l}%)`;g.beginPath();g.moveTo(-z*.2,0);g.quadraticCurveTo(z*.35,-z*.52,z,0);g.quadraticCurveTo(z*.35,z*.52,-z*.2,0);g.fill();g.strokeStyle='rgba(38,40,28,.28)';g.lineWidth=.7;g.beginPath();g.moveTo(0,0);g.lineTo(z*.9,0);g.stroke();g.restore()};
+    for(const [n,l0,l1,z0] of [[3,34,50,13],[3,52,76,12],[1.4,78,97,10.5]])for(const [x,y,a] of pt){const m=n|0,c=m+(R()<n-m?1:0);for(let i=0;i<c;i++)yp(x+(R()-.5)*9,y+(R()-.5)*9,a+(R()-.5)*2.6,z0*(.75+R()*.55),l0+R()*(l1-l0))}g.restore()}
   /* 1 · koni (ladin, servi, genç çam): eksende küçülen kümeler, içte koni kütle */
   function a31coneTree(seed){let s=seed;const R=()=>{s=(s*16807)%2147483647;return s/2147483647};const C=a31G(),K=a31G(),cl=[];
     for(let w=0;w<7;w++){const t=w/6,y=.9+7.2*t,r=.45+1.75*Math.pow(1-t,1.05);cl.push([(R()-.5)*.15,y,(R()-.5)*.15,r])}cl.push([0,8.6,0,.42]);
@@ -9657,14 +9675,9 @@ normal=normalize(mix(normal,normalize((viewMatrix*vec4(g3.x*a3*2.0,1.0,g3.y*a3*2
     a31cards(C,cl,5,R,1,.36);a31add(K,a31blob(0,7.8,0,2.0,.85,seed));a31add(K,a31blob(0,9.3,0,1.3,.75,seed+5));return {cards:C,core:K}}
   function a31trunkC(){const T=a31G();a31add(T,a31tube([0,-.2,0],[0,8.0,0],.21,.07,6));return T}
   /* ---- doku: 512×512, dört bölge (her biri 256, 8 px boş kenar) ---- */
-  function a31atlas(){const [c,g]=cvs(512);g.clearRect(0,0,512,512);let s=31;const R=()=>{s=(s*16807)%2147483647;return s/2147483647};
-    /* yaprak (sol üst): nötr ton, rengi örnek verir */
-    for(let i=0;i<1150;i++){const a=R()*6.283,rr=Math.sqrt(R()),r=rr*104,x=128+Math.cos(a)*r,y=128+Math.sin(a)*r*.94,sz=5+R()*7;g.save();g.translate(x,y);g.rotate(R()*6.283);
-      const l=(52+R()*40)*(1.05-.3*rr*R());g.fillStyle=`hsl(${60+R()*40},${6+R()*10}%,${l}%)`;g.beginPath();g.ellipse(0,0,sz,sz*.42,0,0,6.283);g.fill();g.strokeStyle='rgba(40,40,30,.3)';g.lineWidth=.8;g.beginPath();g.moveTo(-sz*.9,0);g.lineTo(sz*.9,0);g.stroke();g.restore()}
-    /* çıplak dal (sağ üst): kenarlardan içeri dallanan ince dallar */
-    const tw=(x,y,a,len,w,dep)=>{const x2=x+Math.cos(a)*len,y2=y+Math.sin(a)*len;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke();if(dep<=0)return;const n=2+(R()<.45?1:0);for(let i=0;i<n;i++)tw(x2,y2,a+(R()-.5)*1.5,len*(.6+R()*.2),Math.max(.7,w*.68),dep-1)};
-    g.lineCap='round';for(let i=0;i<9;i++){const sd=i%4,t=.15+R()*.7,x=256+(sd===0?10:sd===1?246:10+t*236),y=sd===2?10:sd===3?246:10+t*236,a=Math.atan2(128-y,384-x)+(R()-.5)*.8;
-      const v=74+R()*28;g.strokeStyle=`rgb(${v+14},${v+2},${v-10})`;tw(x,y,a,40+R()*18,3.2,4)}
+  function a31atlas(){const [c,g]=cvs(1024);g.scale(2,2);g.clearRect(0,0,512,512);let s=31;const R=()=>{s=(s*16807)%2147483647;return s/2147483647};
+    a46yaprak(g,R,0,0);
+    a46dal(g,R,256,0);
     /* çam iğnesi (sol alt): demet demet uzun iğneler */
     g.lineCap='round';for(let i=0;i<330;i++){const a=R()*6.283,rr=Math.sqrt(R())*104,x=128+Math.cos(a)*rr,y=384+Math.sin(a)*rr,b=R()*6.283,l=55+R()*32;g.strokeStyle=`hsl(${70+R()*30},${5+R()*8}%,${l}%)`;g.lineWidth=1.1+R()*.6;
       for(let k=0;k<7;k++){const q=b+(k-3)*.32+(R()-.5)*.2,L=10+R()*9;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(q)*L,y+Math.sin(q)*L);g.stroke()}}
@@ -9682,15 +9695,18 @@ if(vReg<0.5){a31u.y+=0.5;float hh=fract(sin(dot(floor(vObj*1.7)+vec3(vSeed*31.0,
 else if(vReg>1.5)a31u.x+=0.5;
 vec4 texelColor=mapTexelToLinear(texture2D(map,a31u));diffuseColor*=texelColor;
 #endif`;
+  const A46A=IOS8&&!GUV.on&&GL2;
   function a31card(sh){sh.uniforms.uTime=TREEU.uTime;sh.vertexShader=A31V+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvReg=aReg;vLeaf=iLeaf;vObj=position;vSeed=0.0;\n#ifdef USE_INSTANCING\nvSeed=fract(dot(instanceMatrix[3].xz,vec2(0.0713,0.0491)));\n#endif'+A31SW);
     sh.fragmentShader='varying float vReg;varying float vLeaf;varying vec3 vObj;varying float vSeed;\n'+sh.fragmentShader.replace('void main() {','void main() {\nfloat tw31=0.0;').replace('#include <map_fragment>',A31MAP)
-      .replace('#include <color_fragment>','#include <color_fragment>\nif(tw31>0.5)diffuseColor.rgb=texelColor.rgb*0.92;')}
+      .replace('#include <color_fragment>','#include <color_fragment>\nif(tw31>0.5)diffuseColor.rgb=texelColor.rgb*1.05;')
+      .replace('#include <alphatest_fragment>',A46A?'{float a46=(diffuseColor.a-0.36)/max(fwidth(diffuseColor.a),0.0001)+0.5;if(a46<0.04)discard;diffuseColor.a=min(a46,1.0);}':'if(diffuseColor.a<(tw31>0.5?0.3:0.45))discard;')}
   function a31sway(sh){sh.uniforms.uTime=TREEU.uTime;sh.vertexShader='uniform float uTime;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>'+A31SW)}
   function initTrees(M,t){const q=M.tree.q,n=t.x.length;TR.n=n;TR.x=new Float32Array(n);TR.z=new Float32Array(n);TR.y=new Float32Array(n);TR.k=t.k;TR.s=new Float32Array(n);TR.c256=new Map();
     for(let i=0;i<n;i++){const x=t.x[i]*q,z=t.z[i]*q;TR.x[i]=x;TR.z[i]=z;TR.y[i]=th(x,z)-.05;TR.s[i]=W.inStr(x,z,1.2)?0:t.s[i]/100;mput(TR.c256,ck(x,z,128),i);if(TR.k[i]>15)TR.k[i]=0}
     const tex=new THREE.CanvasTexture(a31atlas());tex.encoding=THREE.sRGBEncoding;tex.anisotropy=ANI;
-    const cardM=std({color:0xffffff,map:tex,alphaTest:.45,roughness:.85});cardM.onBeforeCompile=a31card;cardM.userData.a31=1;
-    const coreM=std({color:0xffffff,roughness:.9});coreM.onBeforeCompile=a31sway;const barkM=std({color:0xffffff,roughness:.95});barkM.onBeforeCompile=a31sway;
+    const cardM=std({color:0xffffff,map:tex,alphaTest:.45,roughness:.9});if(A46A)cardM.alphaToCoverage=true;cardM.onBeforeCompile=a31card;cardM.userData.a31=1;
+    const coreM=std({color:0xffffff,roughness:.9});coreM.onBeforeCompile=a31sway;const barkM=std({color:0xffffff,roughness:.95});barkM.onBeforeCompile=sh=>{a31sway(sh);sh.vertexShader='varying vec3 vK46;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvK46=position+vec3(0.0);\n#ifdef USE_INSTANCING\nvK46.y+=fract(instanceMatrix[3].x*0.37)*7.0;\n#endif');
+      sh.fragmentShader='varying vec3 vK46;\nfloat h46(vec3 p){p=fract(p*vec3(0.1031,0.1030,0.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}\nfloat n46(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(mix(h46(i),h46(i+vec3(1,0,0)),f.x),mix(h46(i+vec3(0,1,0)),h46(i+vec3(1,1,0)),f.x),f.y),mix(mix(h46(i+vec3(0,0,1)),h46(i+vec3(1,0,1)),f.x),mix(h46(i+vec3(0,1,1)),h46(i+vec3(1,1,1)),f.x),f.y),f.z);}\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{float d46=smoothstep(60.0,18.0,length(vViewPosition));if(d46>0.0){vec3 q46=vK46+40.0;float a46=n46(q46*vec3(26.0,3.4,26.0)),b46=n46(q46*vec3(7.0,1.3,7.0));diffuseColor.rgb*=mix(1.0,(0.62+0.62*smoothstep(0.22,0.62,a46))*(0.84+0.34*b46),d46);}}')};
     const depthM=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:tex,alphaTest:.45});
     depthM.onBeforeCompile=sh=>{sh.uniforms.uTime=TREEU.uTime;sh.vertexShader=A31V+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvReg=aReg;vLeaf=iLeaf;vObj=position;vSeed=0.0;\n#ifdef USE_INSTANCING\nvSeed=fract(dot(instanceMatrix[3].xz,vec2(0.0713,0.0491)));\n#endif'+A31SW);
       sh.fragmentShader='varying float vReg;varying float vLeaf;varying vec3 vObj;varying float vSeed;\n'+sh.fragmentShader.replace('void main() {','void main() {\nfloat tw31=0.0;').replace('#include <map_fragment>',A31MAP)};
@@ -9699,10 +9715,10 @@ vec4 texelColor=mapTexelToLinear(texture2D(map,a31u));diffuseColor*=texelColor;
     const mk=(o,mat,max,cast,cards)=>{const g=toBG(o);if(cards){g.setAttribute('aReg',new THREE.Float32BufferAttribute(o.reg,1));const a=new THREE.InstancedBufferAttribute(new Float32Array(max).fill(1),1);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute('iLeaf',a)}
       const m=new THREE.InstancedMesh(g,mat,max);m.count=0;m.castShadow=cast;m.receiveShadow=true;m.frustumCulled=false;m.userData.ph='k';if(cards)m.customDepthMaterial=depthM;m.setColorAt(0,tc);RWG.add(m);return m};
     const B=a31broad(7),Co=a31coneTree(19),Pi=a31pine(29);
-    trM={bt:mk(B.trunk,barkM,cap[0],true),ct:mk(a31trunkC(),barkM,cap[1]+cap[2],true),
+    trM={bt:mk(B.trunk,barkM,cap[0],true),nt:mk(B.near,barkM,72,true),ct:mk(a31trunkC(),barkM,cap[1]+cap[2],true),
       cards:[mk(B.cards,cardM,cap[0],true,true),mk(Co.cards,cardM,cap[1],true,true),mk(Pi.cards,cardM,cap[2],true,true)],
       core:[mk(B.core,coreM,cap[0],false),mk(Co.core,coreM,cap[1],false),mk(Pi.core,coreM,cap[2],false)],cap};
-    trM.all=[trM.bt,trM.ct,...trM.cards,...trM.core]}
+    trM.all=[trM.bt,trM.nt,trM.ct,...trM.cards,...trM.core]}
   const tc=new THREE.Color(),tc2=new THREE.Color(),ZM8=new THREE.Matrix4().makeScale(0,0,0);
   function treeStep(){if(!trM)return;const sh=GQ!=='fast';if(sh!==trSh){trSh=sh;trM.all.forEach(m=>{if(m.userData.cs8===undefined)m.userData.cs8=m.castShadow;m.castShadow=sh&&m.userData.cs8})}
     const doy=CAL8.at(LIFE.S.min).doy;if(doy!==trDoy){trDoy=doy;trT=-1}
@@ -9710,15 +9726,15 @@ vec4 texelColor=mapTexelToLinear(texture2D(map,a31u));diffuseColor*=texelColor;
     const R=QT().tr,mx=QT().tn*2,r2=R*R;const ci=Math.floor((cx+4096)/128),cj=Math.floor((cz+4096)/128),rr=Math.ceil(R/128);const L=[];
     for(let i=ci-rr;i<=ci+rr;i++)for(let j=cj-rr;j<=cj+rr;j++){const a=TR.c256.get(i*4096+j);if(!a)continue;for(const k of a){const ex=TR.x[k]-cx,ez=TR.z[k]-cz,d=ex*ex+ez*ez;if(d<r2&&(d<900||ex*ffx+ez*ffz>.26*Math.sqrt(d)))L.push(d,k)}}
     const idx=[];for(let i=0;i<L.length;i+=2)idx.push(i);if(idx.length>mx)idx.sort((a,b)=>L[a]-L[b]);
-    const cnt=[0,0,0],cap=trM.cap;let nct=0,tot=0;
+    const cnt=[0,0,0],cap=trM.cap,N46=GQ==='fast'?34:72;let nct=0,tot=0,nn=0,nb=0;
     for(const ii of idx){if(tot>=mx)break;const k=L[ii+1],sp=TR.k[k],S=SP31[sp];let f=S.f,sc=S.sc,sx=S.sx,sy=S.sy;if(sp===12&&dh(k,7,31)<.3){f=1;sc=.82;sx=1;sy=1}
       const j=cnt[f];if(j>=cap[f])continue;cnt[f]++;tot++;const s=TR.s[k]*sc*(.94+dh(k,4,31)*.12);
       O.position.set(TR.x[k],TR.y[k],TR.z[k]);O.rotation.set(0,k*2.4,0);O.scale.set(s*sx,s*sy,s*sx);O.updateMatrix();
       const Lf=a31phen(S,doy+(dh(k,5,31)-.5)*12,tc),v=.86+dh(k,1,9)*.28;tc.multiplyScalar(v);
-      if(f===0){trM.bt.setMatrixAt(j,O.matrix);trM.bt.setColorAt(j,tc2.copy(S.K).multiplyScalar(.9+dh(k,2,9)*.2))}else{trM.ct.setMatrixAt(nct,O.matrix);trM.ct.setColorAt(nct,tc2.copy(S.K).multiplyScalar(.9+dh(k,2,9)*.2));nct++}
+      if(f!==0){tc.multiplyScalar(1.35);tc.r*=1.45;tc.b*=.78}if(f===0){const yk=L[ii]<3600&&nn<N46,m4=yk?trM.nt:trM.bt,q4=yk?nn++:nb++;m4.setMatrixAt(q4,O.matrix);m4.setColorAt(q4,tc2.copy(S.K).multiplyScalar(sp===0?.82+dh(k,2,9)*.2:1.1+dh(k,2,9)*.3))}else{trM.ct.setMatrixAt(nct,O.matrix);trM.ct.setColorAt(nct,tc2.copy(S.K).multiplyScalar(.9+dh(k,2,9)*.2));nct++}
       const cm=trM.cards[f];cm.setMatrixAt(j,O.matrix);cm.setColorAt(j,tc);cm.geometry.attributes.iLeaf.array[j]=Lf;
       const km=trM.core[f];if(f===0&&Lf<.3)km.setMatrixAt(j,ZM8);else{if(f===0){O.scale.multiplyScalar(.4+.6*Lf);O.updateMatrix()}km.setMatrixAt(j,O.matrix)}km.setColorAt(j,tc2.copy(tc).multiplyScalar(.5))}
-    trM.bt.count=cnt[0];trM.ct.count=nct;for(let f=0;f<3;f++){trM.cards[f].count=cnt[f];trM.core[f].count=cnt[f];trM.cards[f].geometry.attributes.iLeaf.needsUpdate=true}
+    trM.bt.count=nb;trM.nt.count=nn;trM.ct.count=nct;for(let f=0;f<3;f++){trM.cards[f].count=cnt[f];trM.core[f].count=cnt[f];trM.cards[f].geometry.attributes.iLeaf.needsUpdate=true}
     trM.all.forEach(m=>{m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true});W.trCnt=[cnt[0],cnt[1],cnt[2],nct]}
   W.trM8=()=>trM;W.trForce=()=>{trT=-1};
   /* ---------------- sokak lambaları (gece ışık havuzu ve parıltı; yakındakiler) ---------------- */
@@ -15138,7 +15154,8 @@ diffuseColor.rgb=c;}`).replace('#include <roughnessmap_fragment>','#include <rou
 {const wb=$('worldB');try{store.set('ank-world','real')}catch(e){}{const w8=$('world8');if(w8)w8.style.display='none';if(wb)wb.style.display='none'}
   if(REAL){const h=$('ovH'),p=$('ovP'),u=$('ovU'),n=$('ovN');if(h)h.textContent='Ankara Turu';
     if(p)p.textContent='Ankara\'nın gerçek sokakları, binaları ve tepeleriyle 1:1 Çankaya; Esenboğa ve Oran da haritada. Yürüyerek, arabayla, motorla, helikopterle ya da uçakla gez.';
-    if(u)u.innerHTML=[...(GUV.on?['<b>Hafif kip:</b> önceki açılış yarıda kaldığı için oyun bu kez daha hafif ayarla açıldı. Bir sonraki açılışta normale döner.']:[]),'<b>Yeni · Lunapark:</b> Gençlik Parkı\'nda gondol, zincirli salıncak, yeni atlıkarınca ve kendin sürdüğün çarpışan arabalar. Gece ışıkları yanıyor.',
+    if(u)u.innerHTML=[...(GUV.on?['<b>Hafif kip:</b> önceki açılış yarıda kaldığı için oyun bu kez daha hafif ayarla açıldı. Bir sonraki açılışta normale döner.']:[]),'<b>Yeni · Ağaçlar:</b> kıvrımlı dallar, kabuk dokusu, gerçek dal uçları ve daha canlı renkler.',
+      '<b>Lunapark:</b> Gençlik Parkı\'nda gondol, zincirli salıncak, yeni atlıkarınca ve kendin sürdüğün çarpışan arabalar. Gece ışıkları yanıyor.',
       '<b>Minyatür tren:</b> Gençlik Parkı\'nın 1957 treni geri döndü. Mehmetçik ve Efe parkı dört istasyonla dolaşıyor; peronda bekle ve bin. <b>Harita:</b> sağ üstteki küçük haritaya dokun, tam ekran açılsın; bir yere dokunup yol tarifi al.',
       '<b>I. Meclis ve Gençlik Parkı:</b> Kurtuluş Savaşı Müzesi\'nde koridor, Genel Kurul Salonu ve altı oda. Ankara\'nın havuz ve göletleri artık gerçek su, taş kenarlı. Gençlik Parkı\'nda iskele ve sandallar, büfeler, havuz başında masalar, gece renkli fıskiyeler.',
       '<b>Yeni · Sokaklar ve ekran:</b> kaldırımlar artık 14 cm yüksek, bordür taşlı; yaya geçitlerinde rampa var. Yol çizgileri, geçitler ve parke taşları net. Telefonda düğmeler küçüldü ve saydamlaştı.',
