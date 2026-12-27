@@ -256,7 +256,7 @@ button:focus-visible{outline:3px solid var(--acc2);outline-offset:3px}
   <h3>Hava (Telefon → Hava: tahmin) ve eğlence</h3>
   <div class="seg"><button id="snowB">Hava: Otomatik</button><button id="fwB">Havai fişek</button></div>
   <h3>Ayarlar</h3>
-  <div class="seg"><button id="worldB">Dünya</button><button id="gfxB">Grafik: Yüksek</button><button id="sndB">Ses: Açık</button><button id="oriB">Ekran: Yatay</button><button id="csB">Hız: Normal</button><button id="shB">Gölge: Açık</button><button id="l0B">Yakın ayrıntı: Açık</button><button id="perfB">Performans: Kapalı</button><button id="measB">10 sn ölç</button></div><div id="meas8"></div>
+  <div class="seg"><button id="worldB">Dünya</button><button id="gfxB">Grafik: Yüksek</button><button id="sndB">Ses: Açık</button><button id="oriB">Ekran: Yatay</button><button id="csB">Hız: Normal</button><button id="shB">Gölge: Açık</button><button id="l0B">Yakın ayrıntı: Açık</button><button id="snrB">Sınırsız para: Açık</button><button id="perfB">Performans: Kapalı</button><button id="measB">10 sn ölç</button></div><div id="meas8"></div>
 </div>
 </div>
 <script src="three.min.js"></script>
@@ -3232,7 +3232,13 @@ function regionAnim(dt){
 
 /* ================= systems: money, vendors, traffic, death, cockpits, ATC, metro, navigation, NPCs ================= */
 let MONEY=parseInt(store.get('ank-money'))||500,DEAD=false,camIn=true,camTP=store.get('st-tp')!=='0';const SPAWN=[-243.5,799.5];
-function money(d){MONEY=Math.max(0,MONEY+d);store.set('ank-money',String(MONEY));$('money').textContent=MONEY.toLocaleString('tr-TR')+' ₺'}money(0);
+/* A51 · sınırsız para: açıkken cüzdan ve hesap sürekli dolar, kart borcu silinir; kapanınca eski bakiye geri gelir */
+const SNR={on:store.get('ank-snr')!=='off',C:9999999,B:999999999};
+function snrDol(){if(!SNR.on)return;MONEY=SNR.C;if(typeof LIFE!=='undefined'&&LIFE&&LIFE.S){const S=LIFE.S;S.bank=SNR.B;S.card.debt=0;S.card.late=0}}
+function snrSakla(){if(store.get('ank-onc'))return;const S=LIFE.S;store.set('ank-onc',JSON.stringify({m:MONEY,b:S.bank,d:S.card.debt,l:S.card.late}))}
+function snrAyar(v){if(v===SNR.on)return;if(v){snrSakla();SNR.on=true}else{SNR.on=false;let o=null;try{o=JSON.parse(store.get('ank-onc')||'null')}catch(e){}const S=LIFE.S;MONEY=o?o.m:500;S.bank=o?o.b:5000;S.card.debt=o?o.d:0;S.card.late=o?o.l:0;store.set('ank-onc','')}
+  store.set('ank-snr',v?'on':'off');money(0);LIFE.save();lab8();toast(v?'Sınırsız para açık':'Sınırsız para kapalı',v?'Cüzdanın ve hesabın hiç bitmez.':'Önceki bakiyene döndün.')}
+function money(d){MONEY=Math.max(0,MONEY+d);if(SNR.hz)snrDol();store.set('ank-money',String(MONEY));$('money').textContent=SNR.on?'Sınırsız ₺':MONEY.toLocaleString('tr-TR')+' ₺'}money(0);
 function pay(c,desc){const m=LIFE.payAuto(c,desc||'Ödeme');if(!m){toast('Ödeme yapılamadı','Nakdin ve kart limitin yetmiyor. ATM\'den para çek ya da borcunu öde.');return false}sfx.cash();return true}
 /* ================= A2: yaşam — saat ve gün, ihtiyaçlar, nakit / banka / kredi kartı, ödeme, telefon, günlük görevler ================= */
 const LIFE=(()=>{const L={},DEF={v:2,day:1,min:10*60,bank:5000,card:{lim:10000,debt:0,late:0},needs:{hun:82,hyg:88,ene:90,hea:100},tx:[],inv:{},daily:null,dailyDay:0,smart:false,warn:{}};
@@ -3241,9 +3247,9 @@ const LIFE=(()=>{const L={},DEF={v:2,day:1,min:10*60,bank:5000,card:{lim:10000,d
   L.S=S;const save=()=>{try{store.set('ank-life',JSON.stringify(S))}catch(e){}};L.save=save;
   const fmt=n=>Math.round(n).toLocaleString('tr-TR')+' ₺',hhmm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0');L.fmt=fmt;L.hhmm=hhmm;
   const log=(desc,amt,meth)=>{S.tx.unshift({d:S.day,t:hhmm(S.min),desc,amt:Math.round(amt),m:meth});if(S.tx.length>80)S.tx.length=80;save()};L.log=log;
-  L.cardFree=()=>Math.max(0,S.card.lim-S.card.debt);
+  L.cardFree=()=>SNR.on?SNR.B:Math.max(0,S.card.lim-S.card.debt);
   /* ---- ödeme ---- */
-  L.charge=(amt,desc,meth)=>{amt=Math.round(amt);if(meth==='nakit'){if(MONEY<amt)return false;money(-amt);log(desc,-amt,'Nakit');return true}
+  L.charge=(amt,desc,meth)=>{amt=Math.round(amt);if(SNR.hz&&SNR.on){snrDol();if(meth==='nakit'||meth==='kart'||meth==='banka'){log(desc,-amt,meth==='nakit'?'Nakit':meth==='kart'?'Kredi kartı':'Banka hesabı');return true}}if(meth==='nakit'){if(MONEY<amt)return false;money(-amt);log(desc,-amt,'Nakit');return true}
     if(meth==='kart'){if(L.cardFree()<amt)return false;S.card.debt+=amt;log(desc,-amt,'Kredi kartı');return true}
     if(meth==='banka'){if(S.bank<amt)return false;S.bank-=amt;log(desc,-amt,'Banka hesabı');return true}return false};
   L.pay=(amt,desc,ok,o={})=>{amt=Math.round(amt);const can=MONEY>=amt,cf=L.cardFree()>=amt,opts=[];
@@ -3262,7 +3268,7 @@ const LIFE=(()=>{const L={},DEF={v:2,day:1,min:10*60,bank:5000,card:{lim:10000,d
     o.push({l:`Nakit yatır · ${fmt(MONEY)}`,f:()=>{if(MONEY<1){toast('Üzerinde nakit yok');return}const m=MONEY;money(-m);S.bank+=m;log('ATM para yatırma',m,'Banka hesabı');sfx.cash();toast('Para yatırıldı',`Hesap: ${fmt(S.bank)}`)}});
     o.push({l:`Kart borcunu öde · ${fmt(S.card.debt)}`,f:L.payDebt});
     o.push({l:'Karttan nakit avans · 500 ₺ (+%3)',f:()=>{if(L.cardFree()<515){toast('Kart limiti yetmiyor');return}S.card.debt+=515;money(500);log('Nakit avans (+%3 masraf)',-515,'Kredi kartı');sfx.cash();toast('Nakit avans','500 ₺ çektin; karta 515 ₺ borç yazıldı.')}});
-    choose(`ATM · Hesap ${fmt(S.bank)} · Nakit ${fmt(MONEY)} · Kart borcu ${fmt(S.card.debt)}`,o)};
+    choose(SNR.on?'ATM · Sınırsız para açık':`ATM · Hesap ${fmt(S.bank)} · Nakit ${fmt(MONEY)} · Kart borcu ${fmt(S.card.debt)}`,o)};
   L.payDebt=()=>{if(S.card.debt<1){toast('Kart borcun yok','Harika!');return}const a=Math.min(S.card.debt,S.bank);if(a<1){toast('Hesapta para yok','Önce nakit yatır ya da görev yap.');return}
     S.bank-=a;S.card.debt-=a;S.card.late=0;log('Kredi kartı borç ödemesi',-a,'Banka hesabı');sfx.cash();toast('Borç ödendi',`${fmt(a)} ödendi. Kalan borç: ${fmt(S.card.debt)}`)};
   L.branch=()=>choose('Başkent Bankası · Vezne',[{l:'Sıra fişi al',f:()=>toast('Sıra numaranız: A'+(100+(Math.random()*800|0)),'Vezne işlemlerini hemen yapabilirsin.')},
@@ -3294,7 +3300,7 @@ const LIFE=(()=>{const L={},DEF={v:2,day:1,min:10*60,bank:5000,card:{lim:10000,d
   const bar=$('lifeBar');bar.innerHTML=`<b id="clk"></b>`+[['hun','🍽','Tokluk'],['hyg','🚿','Temizlik'],['ene','⚡','Enerji'],['hea','❤','Sağlık']].map(([k,ic,t])=>`<i class="nd" data-k="${k}" title="${t}">${ic}<u><s></s></u></i>`).join('');
   const updHud=force=>{$('clk').textContent=L.clockTxt?L.clockTxt():`Gün ${S.day} · ${hhmm(S.min)}`;for(const e of bar.querySelectorAll('.nd')){const v=N[e.dataset.k],s=e.querySelector('s');if(s){s.style.width=v+'%';s.style.background=v<20?'#e30a17':v<45?'#f4a40d':'#2f9e5b'}}};
   const warn=(k,txt,sub)=>{const lo=N[k]<20;if(lo&&!S.warn[k]){S.warn[k]=1;toast(txt,sub);sfx.ding()}else if(!lo&&N[k]>30)S.warn[k]=0};
-  L.step=dt=>{if(DEAD)return;const gm=REAL?dt/4*((P.metro&&(P.metro.ray||P.metro.bus||P.metro.dol||P.metro.mt||P.metro.ln))||(RWREADY&&RW.busW&&RW.busW())?.16:OPR8.fk||1):dt;/* 1 gerçek saniye = 1 oyun dakikası */S.min+=gm;
+  L.step=dt=>{if(SNR.on){if(!SNR.hz){snrSakla();SNR.hz=true;money(0)}else if(MONEY<SNR.C||S.bank<SNR.B||S.card.debt>0)snrDol()}if(DEAD)return;const gm=REAL?dt/4*((P.metro&&(P.metro.ray||P.metro.bus||P.metro.dol||P.metro.mt||P.metro.ln))||(RWREADY&&RW.busW&&RW.busW())?.16:OPR8.fk||1):dt;/* 1 gerçek saniye = 1 oyun dakikası */S.min+=gm;
     {const act=P.fly?1.5:VEH?.7:1;L.need('hun',-.1*gm);L.need('hyg',-.066*gm*(P.fly?1.5:1));L.need('ene',-.075*gm*act);
     if(N.hun<8||N.ene<4)L.need('hea',-.05*gm);else if(N.hun>40&&N.ene>30&&N.hyg>25)L.need('hea',.02*gm);
     warn('hun','Karnın acıktı!','Simitçi, büfe ya da restoranda bir şeyler ye.');warn('hyg','Kendini kirli hissediyorsun','Evde duş al ya da hamama git.');warn('ene','Çok yorgunsun','Evde ya da otelde uyu. Bankta da kestirebilirsin.');warn('hea','Sağlığın kötüye gidiyor','Hastaneye git. Yemek ye ve dinlen.');
@@ -3309,7 +3315,7 @@ const LIFE=(()=>{const L={},DEF={v:2,day:1,min:10*60,bank:5000,card:{lim:10000,d
   const render=()=>{let h='';
     if(app==='home'){phT.textContent=S.smart?'Akıllı telefon':'Telefon';const apps=[['bank','🏦','Banka'],['stat','❤','Durum'],['daily','✅','Görevler'],['bag','🎒','Çanta'],...(L.apps||[]).filter(a=>(!a.need||a.need())).map(a=>[a.id,a.ic,a.n])];
       h=`<div class="pg">`+apps.map(([id,ic,n])=>`<button data-a="${id}"><span>${ic}</span>${n}</button>`).join('')+`</div><p class="pn">Gün ${S.day} · ${hhmm(S.min)} · Nakit ${fmt(MONEY)}</p>`}
-    else if(app==='bank'){phT.textContent='Başkent Bankası';h=row('Nakit (cüzdan)',fmt(MONEY))+row('Vadesiz hesap',fmt(S.bank))+row('Kredi kartı borcu',fmt(S.card.debt),S.card.debt>0?'neg':'')+row('Kullanılabilir limit',fmt(L.cardFree())+' / '+fmt(S.card.lim))+
+    else if(app==='bank'){phT.textContent='Başkent Bankası';h=row('Nakit (cüzdan)',SNR.on?'Sınırsız':fmt(MONEY))+row('Vadesiz hesap',SNR.on?'Sınırsız':fmt(S.bank))+row('Kredi kartı borcu',fmt(S.card.debt),S.card.debt>0?'neg':'')+row('Kullanılabilir limit',SNR.on?'Sınırsız':fmt(L.cardFree())+' / '+fmt(S.card.lim))+
       `<div class="pb"><button data-x="paydebt">Kart borcunu hesaptan öde</button></div><h4>Hesap hareketleri</h4>`+(S.tx.length?S.tx.slice(0,25).map(t=>`<div class="tx"><span>Gün ${t.d} ${t.t} · ${t.desc}<small>${t.m}</small></span><b class="${t.amt<0?'neg':'pos'}">${t.amt>0?'+':''}${t.amt.toLocaleString('tr-TR')} ₺</b></div>`).join(''):'<p class="pn">Henüz hareket yok.</p>')}
     else if(app==='stat'){phT.textContent='Durum';const it=[['hun','🍽 Tokluk','Simitçi, büfe, restoran'],['hyg','🚿 Temizlik','Evde duş, hamam'],['ene','⚡ Enerji','Evde ya da otelde uyu'],['hea','❤ Sağlık','Hastane, yemek, dinlenme']];
       h=it.map(([k,n,tip])=>`<div class="nb"><span>${n}<small>${tip}</small></span><u><s style="width:${N[k]}%;background:${N[k]<20?'#e30a17':N[k]<45?'#f4a40d':'#2f9e5b'}"></s></u><b>${Math.round(N[k])}</b></div>`).join('')+
@@ -6609,8 +6615,8 @@ function meas8(s){try{const e=$('meas8');if(!e)return;e.textContent='';const sp=
 function perfMeasEnd(){const M=PERF.meas;PERF.meas=null;const f=M.n/M.t,c=Math.round(M.calls/M.n),t=M.tris/M.n,fr=Math.max(1,M.fr),f1=v=>v.toFixed(1).replace('.',','),v=renderer.getDrawingBufferSize(new THREE.Vector2()),g=gpu8(),
     s=`${TIER[GQ].n} ${renderer.getPixelRatio().toFixed(2).replace('.',',')}×${SHON?'':' gölgesiz'}${DRS.lod<.99?' · ayrıntı %'+Math.round(DRS.lod*100):''}: ortalama ${Math.round(f)} fps, en düşük ${Math.round(M.min)} fps, ${c} çizim, ${t>=1e6?(t/1e6).toFixed(2).replace('.',',')+' M':Math.round(t/1e3)+' bin'} üçgen · oyun ${f1(M.js/fr)} ms, çizim ${f1(M.rn/fr)} ms · ${Math.round(v.x)}×${Math.round(v.y)}${g?' · '+g:''}`;
   PERF.last=s;toast('Ölçüm bitti',s+(f<28&&GQ!=='fast'?' · Akıcı değilse Grafik: '+(GQ==='ultra'?'Dengeli':'Mobil')+' dene':''));meas8(s)}
-function lab8(){$('perfB').textContent='Performans: '+(PERF.on?'Açık':'Kapalı');$('shB').textContent='Gölge: '+(SHON?'Açık':'Kapalı');$('perfB').classList.toggle('on',PERF.on);$('shB').classList.toggle('on',SHON);const l0f=window.__l0on,l0v=l0f?l0f():store.get('st-l0')!=='off';$('l0B').textContent='Yakın ayrıntı: '+(l0v?'Açık':'Kapalı');$('l0B').classList.toggle('on',l0v)}
-$('perfB').addEventListener('click',()=>perfShow(!PERF.on));$('l0B').addEventListener('click',()=>{const f=window.__l0on;if(f)f(!f());else store.set('st-l0',store.get('st-l0')==='off'?'on':'off');lab8()});$('measB').addEventListener('click',perfMeas);$('shB').addEventListener('click',()=>setShadow(!SHON));
+function lab8(){$('snrB').textContent='Sınırsız para: '+(SNR.on?'Açık':'Kapalı');$('snrB').classList.toggle('on',SNR.on);$('perfB').textContent='Performans: '+(PERF.on?'Açık':'Kapalı');$('shB').textContent='Gölge: '+(SHON?'Açık':'Kapalı');$('perfB').classList.toggle('on',PERF.on);$('shB').classList.toggle('on',SHON);const l0f=window.__l0on,l0v=l0f?l0f():store.get('st-l0')!=='off';$('l0B').textContent='Yakın ayrıntı: '+(l0v?'Açık':'Kapalı');$('l0B').classList.toggle('on',l0v)}
+$('snrB').addEventListener('click',()=>snrAyar(!SNR.on));$('perfB').addEventListener('click',()=>perfShow(!PERF.on));$('l0B').addEventListener('click',()=>{const f=window.__l0on;if(f)f(!f());else store.set('st-l0',store.get('st-l0')==='off'?'on':'off');lab8()});$('measB').addEventListener('click',perfMeas);$('shB').addEventListener('click',()=>setShadow(!SHON));
 if(PERF.on)$('perf').classList.add('on');
 /* akıcılık bekçisi: 6 sn'lik pencerede iki kez 24 fps altı → bir kademe in; Mobil'de gölgeyi kapat */
 let MAPT8=0,SHF8=0;
@@ -15618,7 +15624,8 @@ if(f>0.05){a=max(step(abs(v-0.80),0.03),step(abs(v-0.10),0.03));a=max(a,step(mod
 {const wb=$('worldB');try{store.set('ank-world','real')}catch(e){}{const w8=$('world8');if(w8)w8.style.display='none';if(wb)wb.style.display='none'}
   if(REAL){const h=$('ovH'),p=$('ovP'),u=$('ovU'),n=$('ovN');if(h)h.textContent='Ankara Turu';
     if(p)p.textContent='Ankara\'nın gerçek sokakları, binaları ve tepeleriyle 1:1 Çankaya; Esenboğa ve Oran da haritada. Yürüyerek, arabayla, motorla, helikopterle ya da uçakla gez.';
-    if(u)u.innerHTML=[...(GUV.on?['<b>Hafif kip:</b> önceki açılış yarıda kaldığı için oyun bu kez daha hafif ayarla açıldı. Bir sonraki açılışta normale döner.']:[]),'<b>Yeni · Mekânlara ışınlan:</b> Menü → Mekânlar ya da haritada bir yere dokun. Navigasyon oku da yenilendi.',
+    if(u)u.innerHTML=[...(GUV.on?['<b>Hafif kip:</b> önceki açılış yarıda kaldığı için oyun bu kez daha hafif ayarla açıldı. Bir sonraki açılışta normale döner.']:[]),'<b>Yeni · Sınırsız para:</b> cüzdan ve hesap hiç bitmez. Kapatmak için Menü → Ayarlar → Sınırsız para.',
+      '<b>Yeni · Mekânlara ışınlan:</b> Menü → Mekânlar ya da haritada bir yere dokun. Navigasyon oku da yenilendi.',
       '<b>Yeni · Apartman önleri:</b> bahçeler, duvarlar, demir çitler, taflanlar ve çalılar.',
       '<b>Park etmiş araçlar:</b> ara sokakların kenarında artık arabalar duruyor.',
       '<b>Arabalar:</b> sedan, hatchback, SUV ve hafif ticari; farlar, plakalar, jantlar, gece yanan ışıklar.',
