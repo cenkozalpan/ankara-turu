@@ -10277,7 +10277,11 @@ vec2 c26=vec2(mod(aSlot,4.0),floor(aSlot/4.0));vUv=vec2((uv.x+c26.x)/4.0,(uv.y+1
   const RCOL=['#4b4e53','#4d5055','#505358','#54575c','#585b60','#5c5f63','#5c5f63','#6a6a68','#646669','#4d5055','#4d5055','#505358','#54575c','#585b60','#d2c9b5','#d8cfbb','#b9a886','#c9c2b6','#b77466','#a7946e','#5c5f63'];
   const SIDEW=new Set([2,3,4,5,6,7,11,12,13,20]);
   /* bir dikdörtgeni boya: g dünya→kanvas dönüşümü kurulu olmalı; k: 0 yakın (ayrıntılı), 1 genel */
-  function paintRect(g,x0,z0,x1,z1,det){g.fillStyle='#b4ae9f';g.fillRect(x0-2,z0-2,x1-x0+4,z1-z0+4);if(GE.on)zem56(g,x0,z0,x1,z1,det);try{boya50(g,x0,z0,x1,z1,det)}catch(e){console.error('a50 boya',e)}if(W.paintX)W.paintX(g,x0,z0,x1,z1,det);
+  const ZC60=['#8f9a62','#8f9a62','#9b9566','#a89c7e','#a89c7e','#a29a86','#8c8e90',null];
+  function zem60(g,x0,z0,x1,z1,det){const S=30;for(let j=Math.floor(z0/S)-1;j<=Math.floor(z1/S)+1;j++)for(let i=Math.floor(x0/S)-1;i<=Math.floor(x1/S)+1;i++){const x=(i+.5+(dh(i,j,601)-.5)*.7)*S,z=(j+.5+(dh(i,j,602)-.5)*.7)*S,d=Math.hypot(x,z);if(d<430||(d<760&&dh(i,j,603)>(d-430)/330))continue;if(Math.hypot(x+1375,z+560)<330)continue;const c=ZC60[Math.floor((dh(i>>2,j>>2,604)*.45+dh(i,j,605)*.55)*ZC60.length)];if(!c)continue;
+      g.fillStyle=c;g.beginPath();const n=det?11:6;for(let k=0;k<n;k++){const a=k/n*6.283,r=S*(.55+.38*dh(i*13+k,j*7,606));k?g.lineTo(x+Math.cos(a)*r,z+Math.sin(a)*r):g.moveTo(x+r,z)}g.closePath();g.fill();
+      if(det)for(let k=0;k<4;k++){const h=dh(i*5+k,j*3,607);g.fillStyle=h<.5?'rgba(110,112,64,.28)':'rgba(150,138,108,.3)';g.beginPath();g.ellipse(x+(dh(i,j+k,608)-.5)*S,z+(dh(i+k,j,609)-.5)*S,3+h*7,2+h*4,h*6,0,7);g.fill()}}}
+  function paintRect(g,x0,z0,x1,z1,det){g.fillStyle='#b4ae9f';g.fillRect(x0-2,z0-2,x1-x0+4,z1-z0+4);zem60(g,x0,z0,x1,z1,det);if(GE.on)zem56(g,x0,z0,x1,z1,det);try{boya50(g,x0,z0,x1,z1,det)}catch(e){console.error('a50 boya',e)}if(W.paintX)W.paintX(g,x0,z0,x1,z1,det);
     const keys=new Set();for(let i=Math.floor((x0+4096)/256);i<=Math.floor((x1-.01+4096)/256);i++)for(let j=Math.floor((z0+4096)/256);j<=Math.floor((z1-.01+4096)/256);j++)keys.add(i*4096+j);
     const al=new Set(),el=new Set(),cl=new Set(),rl=new Set();for(const kk of keys){for(const v of A.c256.get(kk)||EMPTY)al.add(v);for(const v of G.c256.get(kk)||EMPTY)el.add(v);if(det){for(const v of G.cr256.get(kk)||EMPTY)cl.add(v)}for(const v of G.rl256.get(kk)||EMPTY)rl.add(v)}
     [...al].sort((a,b)=>a-b).forEach(k=>{g.fillStyle=ACOL[ACL[A.c[k]]]||'#7da35f';g.beginPath();const p0=A.p0[k];g.moveTo(A.x[p0],A.z[p0]);for(let j=1;j<A.np[k];j++)g.lineTo(A.x[p0+j],A.z[p0+j]);g.closePath();g.fill();
@@ -11065,13 +11069,14 @@ vec4 texelColor=mapTexelToLinear(texture2D(map,a31u));diffuseColor*=texelColor;
   /* ---- profil ---- */
   function strInit(EL){const E=G.E,tum=EL||Array.from({length:E},(_,i)=>i);if(!EL)G.sx=new Uint8Array(E);for(const k of ['pedestrian','footway','path','steps','cycleway'])FOOTC.add(CLS.indexOf(k));
     const svc=CLS.indexOf('service');
-    const isVB=e=>(G.ef[e]&2)&&DRV[G.ec[e]]&&G.ec[e]!==svc,isVT=e=>(G.ef[e]&16)&&AIC[G.ec[e]],isFB=e=>(G.ef[e]&2)&&FOOTC.has(G.ec[e]),isPT=e=>(G.ef[e]&16)&&FOOTC.has(G.ec[e]);
+    const isVB=e=>(G.ef[e]&2)&&DRV[G.ec[e]]&&G.ec[e]!==svc,isVT=e=>(G.ef[e]&16)&&(AIC[G.ec[e]]||(G.ec[e]===svc&&G.ly[e]<0&&G.len[e]>12)),isFB=e=>(G.ef[e]&2)&&FOOTC.has(G.ec[e]),isPT=e=>(G.ef[e]&16)&&FOOTC.has(G.ec[e]);
     const STRE=EL?GE.ST:new Uint8Array(E);for(const e of tum)STRE[e]=isVB(e)?1:isVT(e)?2:isFB(e)?3:isPT(e)?4:0;
     for(const [kind,code] of [['vt',2],['vb',1],['fb',3],['pt',4]]){const par=new Map(),f=a=>{while(par.get(a)!==a){const p=par.get(par.get(a));par.set(a,p);a=p}return a};
       const sel=[];for(const e of tum)if(STRE[e]===code)sel.push(e);
       for(const e of sel){for(const n of [G.ea[e],G.eb[e]])if(!par.has(n))par.set(n,n);const a=f(G.ea[e]),b=f(G.eb[e]);if(a!==b)par.set(a,b)}
       const comps=new Map();for(const e of sel){const r=f(G.ea[e]);if(!comps.has(r))comps.set(r,[]);comps.get(r).push(e)}
       for(const es of comps.values()){try{if(kind==='pt')buildPed(es,STRE);else buildComp(es,kind,STRE)}catch(err){console.warn('yapı',kind,err)}}}
+    yay60(EL,STRE);
     /* bayraklar ve uzamsal dizin */
     for(const e of EL?tum.filter(e=>G.hk.has(e)):[...G.hk.keys()]){const k=G.hk.get(e);let f=1;for(let i=0;i<k.length;i++){const q=k[i];if(q>=3)f|=2;if(q===1||q===2)f|=4;if(q===3||q===6)f|=16;if(q===4)f|=32;if(q>=5)f|=64}if(STRE[e])f|=8;G.sx[e]=f;
       const n=k.length,L=G.len[e];for(let i=0;i<n;i++){W.STR.len[k[i]]+=L/(n-1)*(i<n-1?1:0)}
@@ -11099,7 +11104,7 @@ vec4 texelColor=mapTexelToLinear(texture2D(map,a31u));diffuseColor*=texelColor;
     /* uçlar: bileşen dışından aynı türde yol bağlanan düğümler ve çıkmazlar */
     const ends=[];for(const [n] of nid){let other=0,cd=0;for(let j=G.a0[n];j<G.a0[n+1];j++){const e=G.adj[j];if(inC.has(e)){cd++;continue}const c=G.ec[e];if(veh?DRV[c]:WLK[c])other++}if(other>0||cd===1)ends.push(n)}
     let y;
-    if(tun){const C=new Float64Array(M);for(let i=0;i<M;i++)C[i]=TH[i]-DEPTH;y=envelope(adj,M,C,false)}
+    if(tun){const C=new Float64Array(M);for(let i=0;i<M;i++)C[i]=TH[i]-DEPTH;for(const e of es)if(G.ly[e]<=-2){const n=G.hs.get(e).length;for(let k=1;k<n-1;k++)C[idOf(e,k)]=TH[idOf(e,k)]-DEPTH-5.9}y=envelope(adj,M,C,false)}
     else{/* taban: en yakın iki uç arasında doğrusal (vadi köprüsü düz geçer) */
       const base=new Float64Array(M).fill(-1e18);
       if(ends.length===1)base.fill(TH[nid.get(ends[0])]);
@@ -11118,17 +11123,26 @@ vec4 texelColor=mapTexelToLinear(texture2D(map,a31u));diffuseColor*=texelColor;
           const rc=new Set();for(const [x,z] of [[ax,az],[bx,bz]]){const a=G.rl256.get(ck(x,z,256));if(a)for(const q of a)rc.add(q)}
           for(const q of rc){const R=G.rail[q];for(let j=0;j<R.length-2;j+=2){const t=segX(ax,az,bx,bz,R[j],R[j+1],R[j+2],R[j+3]);if(t<0)continue;const X=ax+(bx-ax)*t,Z=az+(bz-az)*t,i=idOf(e,t<.5?k:k+1),ry8=W.railY?W.railY(X,Z,3):null,v=(ry8===null?th(X,Z):Math.max(th(X,Z),ry8))+clrRail;if(v>C[i])C[i]=v}}}}
       const env=envelope(adj,M,C,true);y=new Float64Array(M);for(let i=0;i<M;i++)y[i]=Math.max(base[i],env[i],endI.has(i)?TH[i]:-1e18)}
+    if(!veh)for(const n of ends){const i=nid.get(n),ex=y[i]-TH[i];if(ex<=.25)continue;let yer=0;for(let j=G.a0[n];j<G.a0[n+1];j++){const e=G.adj[j];if(!inC.has(e)&&!STRE[e]&&FOOTC.has(G.ec[e])){const m=G.ea[e]===n?G.eb[e]:G.ea[e];let ek=0;for(let q=G.a0[m];q<G.a0[m+1];q++){const f=G.adj[q];if(f!==e&&!STRE[f]&&!inC.has(f)&&FOOTC.has(G.ec[f]))ek=Math.max(ek,G.len[f])}yer=Math.max(yer,G.len[e]+ek)}}
+      if(yer>=ex/.16)continue;const D=dij(adj,M,i);for(let q=0;q<M;q++)y[q]=Math.min(y[q],Math.max(TH[i]+.56*D[q],q===i?TH[i]:-1e9));y[i]=TH[i]}
     for(const e of es){const h=G.hs.get(e),t=G.ht.get(e),k=G.hk.get(e),n=h.length;for(let i=0;i<n;i++){h[i]=y[idOf(e,i)];k[i]=tun?4:(h[i]-t[i]>.25?1:0)}}
     /* rampalar: ucun yüksekliği arazi değilse yolun devamında araziye in/çık */
     for(const n of ends){const i=nid.get(n),ex=y[i]-TH[i];if(Math.abs(ex)<=.25)continue;
       let hx=0,hz=0;for(let j=G.a0[n];j<G.a0[n+1];j++){const e=G.adj[j];if(!inC.has(e))continue;const [dx,dz]=dirAtNode(e,n);hx-=dx;hz-=dz}const hl=Math.hypot(hx,hz)||1;
       /* uçta birden çok yol bağlanıyorsa hepsi aynı kotta başlar: her birinde ayrı rampa */
-      const outs=[];for(let j=G.a0[n];j<G.a0[n+1];j++){const e=G.adj[j],c=G.ec[e];if(inC.has(e)||STRE[e]||(veh?!DRV[c]:!WLK[c]))continue;outs.push(e)}
-      if(outs.length<=1)rampFrom(n,hx/hl,hz/hl,ex,veh,STRE,outs[0]);else for(const e of outs){const [dx,dz]=dirAtNode(e,n);rampFrom(n,dx,dz,ex,veh,STRE,e)}}}
+      const outs=[];for(let j=G.a0[n];j<G.a0[n+1];j++){const e=G.adj[j],c=G.ec[e];if(inC.has(e)||STRE[e]||(veh?!DRV[c]:!FOOTC.has(c)))continue;outs.push(e)}
+      if(outs.length<=1){if(veh)TOH60.push([n,ex,hx/hl,hz/hl]);else rampFrom(n,hx/hl,hz/hl,ex,veh,STRE,outs[0])}else if(veh)TOH60.push([n,ex,hx/hl,hz/hl]);else for(const e of outs){const [dx,dz]=dirAtNode(e,n);rampFrom(n,dx,dz,ex,veh,STRE,e)}}}
+  let TOH60=[];
+  function yay60(EL,STRE){const sv=CLS.indexOf('service'),ic=EL&&new Set(EL);for(const isr of [1,-1]){const off=new Map(),yon=new Map(),hp=[],koy=(n,o,hx,hz)=>{if(o>(off.get(n)||.12)+.01){off.set(n,o);yon.set(n,[hx,hz]);hp.push([o,n])}};
+      for(const [n,ex,hx,hz] of TOH60)if(ex*isr>0)koy(n,ex*isr,hx,hz);let it=0;
+      while(hp.length&&it++<20000){let b=0;for(let i=1;i<hp.length;i++)if(hp[i][0]>hp[b][0])b=i;const [o,n]=hp[b];hp[b]=hp[hp.length-1];hp.pop();if(o<off.get(n)-1e-6)continue;const [hx,hz]=yon.get(n);
+        for(let j=G.a0[n];j<G.a0[n+1];j++){const e=G.adj[j],c=G.ec[e];if(!DRV[c]||STRE[e]||(ic&&!ic.has(e)))continue;const [dx,dz]=dirAtNode(e,n),duz=dx*hx+dz*hz>.55&&c!==sv,g=duz?.065:.1,gm=duz?.105:.15,fwd=G.ea[e]===n,h=smpArr(e),t=G.ht.get(e),k=G.hk.get(e),m=h.length,ds=G.len[e]/(m-1);let u=o;
+          for(let q=0;q<m;q++){const i=fwd?q:m-1-q;if(q){const p=fwd?i-1:i+1,eg=isr*(t[p]-t[i]);/* arazi aynı yöne iniyorsa fark daha yavaş kapanır */u-=Math.max(g*.35,Math.min(g,gm-eg))*ds}if(u<=0)break;if(isr*(h[i]-t[i])<u){if(Math.abs(h[i]-t[i])>.25&&isr*(h[i]-t[i])<0)continue;h[i]=t[i]+isr*u;k[i]=u>.25?(isr>0?2:3):0}}
+          if(u>.12)koy(fwd?G.eb[e]:G.ea[e],u,(()=>{const d=dirAtNode(e,fwd?G.eb[e]:G.ea[e]);koy.d=d;return -d[0]})(),-koy.d[1])}}W.STR.ramps+=off.size}TOH60=[]}
   function rampFrom(n0,hx,hz,ex,veh,STRE,first){const g=veh?.065:.085,gmax=veh?.14:.2,Lreq=Math.abs(ex)/g,Lmin=Math.abs(ex)/gmax,path=[],used=new Set();
     let cur=n0,acc=0,guard=0;
     while(acc<Lreq&&guard++<60){let best=-1,bd=-.3,deg=0;
-      for(let j=G.a0[cur];j<G.a0[cur+1];j++){const e=G.adj[j],c=G.ec[e];if(veh?!DRV[c]:!WLK[c])continue;deg++;if(used.has(e)||STRE[e])continue;const [dx,dz]=dirAtNode(e,cur),dot=dx*hx+dz*hz;if(dot>bd){bd=dot;best=e}}
+      for(let j=G.a0[cur];j<G.a0[cur+1];j++){const e=G.adj[j],c=G.ec[e];if(veh?!DRV[c]:!FOOTC.has(c))continue;deg++;if(used.has(e)||STRE[e])continue;const [dx,dz]=dirAtNode(e,cur),dot=dx*hx+dz*hz;if(dot>bd){bd=dot;best=e}}
       if(cur===n0&&first!==undefined)best=first;
       if(best<0)break;if(cur!==n0&&deg>=3&&acc>=Lmin)break;
       const fwd=G.ea[best]===cur,nx=fwd?G.eb[best]:G.ea[best];path.push([best,fwd?1:-1,acc]);used.add(best);acc+=G.len[best];
@@ -16106,7 +16120,7 @@ if(f>0.05){a=max(step(abs(v-0.80),0.03),step(abs(v-0.10),0.03));a=max(a,step(mod
   const KAP56={n:15500,e:21500,p:62000,j:43000,b:31500,bp:152000,a:3400,ap:39000,t:70000,bl:420};
   function havuz56(t0,cap){const u=[];return {t0,cap,al(n){let s=t0;for(let i=0;i<=u.length;i++){const l=i<u.length?u[i][0]:t0+cap;if(l-s>=n){u.splice(i,0,[s,n]);return s}if(i<u.length)s=u[i][0]+u[i][1]}return -1},bos(s){const i=u.findIndex(q=>q[0]===s);if(i>=0)u.splice(i,1)}}}
   GE.T=new Map();GE.D=new Map();GE.tw=new Map();GE.gid=new Map();GE.bb=new Map();GE.ks=[];GE.t=0;GE.ov=null;GE.bek=null;GE.say={kur:0,ms:0,mx:0};
-  GE.Bd=()=>B;
+  GE.Bd=()=>B;GE.Gr=()=>G;
   GE.kur=()=>{const M=W.M,g=M.gen;if(!g)return;const buy=(A,cap)=>{const o=new A.constructor(A.length+cap);o.set(A);return o},K=KAP56,pk=(o,ks,cap)=>{for(const k of ks)o[k]=buy(o[k],cap)};
     GE.x0=g.x0;GE.z0=g.z0;GE.x1=g.x1;GE.z1=g.z1;GE.ts=g.ts;GE.bn=g.bn;GE.files=g.files;
     {const F=g.far,bin=atob(F.h),n=F.nx*F.nz,y=new Float32Array(n),u=new Uint8Array(n*2);for(let i=0;i<n*2;i++)u[i]=bin.charCodeAt(i);const q=new Int16Array(u.buffer);for(let i=0;i<n;i++)y[i]=q[i]*F.q;GE.F={x0:F.x0,z0:F.z0,gs:F.gs,nx:F.nx,nz:F.nz,y}}
@@ -16170,6 +16184,7 @@ if(f>0.05){a=max(step(abs(v-0.80),0.03),step(abs(v-0.10),0.03));a=max(a,step(mod
     for(let a=A0;a<A0+na;a++){const cl=ACL[A.c[a]],sp0=AR56[cl];if(!sp0)continue;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let j=A.p0[a];j<A.p0[a]+A.np[a];j++){x0=Math.min(x0,A.x[j]);x1=Math.max(x1,A.x[j]);z0=Math.min(z0,A.z[j]);z1=Math.max(z1,A.z[j])}const or=cl==='forest'||cl==='wood',sp=or&&(x1-x0)*(z1-z0)>3e5?14:sp0,S=TU56[or?'f':cl==='cemetery'?'c':cl==='allotments'?'a':cl==='scrub'?'s':'p'];
       for(let gx=Math.ceil(x0/sp);gx*sp<x1;gx++){for(let gz=Math.ceil(z0/sp);gz*sp<z1;gz++){const h=dh(gx,gz,561),x=(gx+(h-.5)*.8)*sp,z=(gz+(dh(gx,gz,562)-.5)*.8)*sp;if(!ic(a,x,z)||yakin(x,z,2))continue;koy(x,z,S[Math.floor(dh(gx,gz,563)*S.length)],(.75+dh(gx,gz,564)*.5)*(or?1.12:cl==='scrub'?.7:1))}if(++n%14===0)yield 1}}
     for(const e of EL){const c=G.ec[e];if(!(c>=2&&c<=7||c===14)||(G.ef[e]&18)||G.len[e]<30||G.hs.has(e))continue;const S=TU56.y,sp=S[Math.floor(dh(G.en[e]||e,1,565)*S.length)];for(let q=12;q<G.len[e]-12;q+=11+dh(e,q|0,566)*5)for(const sd of [1,-1]){if(dh(e,(q|0)*2+sd,567)>.34)continue;edgeAt(e,q,1,tmp);const o=G.ew[e]/2+1.7,x=tmp[0]-tmp[3]*o*sd,z=tmp[1]+tmp[2]*o*sd;let b=false;for(const k of bAt(x,z))if(nearB(k,x,z,1.2)){b=true;break}if(b||W.inStr(x,z,1.2))continue;koy(x,z,sp,.7+dh(e,q|0,568)*.35)}if(++n%60===0)yield 1}
+    {const S=TU56.y,ox=GE.x0+t.i*GE.ts,oz=GE.z0+t.j*GE.ts,c0=[...Array(t.r.a?t.r.a[1]:0).keys()].map(q=>t.r.a[0]+q);for(let gx=ox+9;gx<ox+GE.ts;gx+=19){for(let gz=oz+9;gz<oz+GE.ts;gz+=19){const h=dh(gx,gz,571);if(h>.42)continue;const x=gx+(dh(gx,gz,572)-.5)*14,z=gz+(dh(gx,gz,573)-.5)*14;let by=false;for(const k of bAt(x,z))if(nearB(k,x,z,26)){by=true;break}if(!by||!GE.dis(x,z)||yakin(x,z,4))continue;if(c0.some(a=>ic(a,x,z)))continue;koy(x,z,S[Math.floor(dh(gx,gz,574)*S.length)],.6+h)}if(++n%3===0)yield 1}}
     const s=GE.P.t.al(X.length+1);if(s<0)return;t.r.t=[s,X.length+1];X.forEach(([x,z,k,o],i)=>{const j=s+i;TR.x[j]=x;TR.z[j]=z;TR.k[j]=k;TR.s[j]=o;TR.y[j]=th(x,z)-.05;ekli56(t,TR.c256,ck(x,z,128),j)});W.trForce()}
   /* ---- karo sil ---- */
   function at56(t){const ar=k=>{const r=t.r[k];return r?v=>v>=r[0]&&v<r[0]+r[1]:()=>false},eI=ar('e'),nI=ar('n'),M2=new Map([[A.c256,ar('a')],[G.n64,nI],[G.c32,eI],[G.c256,eI],[G.ai256,eI],[B.c32,ar('b')],[TR.c256,ar('t')]]);
@@ -16190,7 +16205,7 @@ if(f>0.05){a=max(step(abs(v-0.80),0.03),step(abs(v-0.10),0.03));a=max(a,step(mod
   GE.hazir=(x0,z0,x1,z1,m=1024)=>{if(!GE.on)return true;for(let i=Math.floor((x0-m-GE.x0)/GE.ts);i<=Math.floor((x1+m-GE.x0)/GE.ts);i++)for(let j=Math.floor((z0-m-GE.z0)/GE.ts);j<=Math.floor((z1+m-GE.z0)/GE.ts);j++){if(cek56(i,j))continue;const X0=GE.x0+i*GE.ts,Z0=GE.z0+j*GE.ts;if(X0>GE.x1||Z0>GE.z1||X0+GE.ts<GE.x0||Z0+GE.ts<GE.z0)continue;const t=GE.T.get(i+','+j);if(!t||!t.ok)return false}return true};
   GE.step=(dt,butce)=>{if(!GE.on)return;const c=W.pk()?W.anchor():VEH?[VEH.x,VEH.z]:[P.x,P.z];let cx=c[0],cz=c[1];if(VEH&&VEH.type==='plane'){const q=PL.pos,o=W.cpId()==='esb'?W.c2r34(1,q.x,q.z):[q.x,q.z];cx=o[0];cz=o[1]}if(GE.bek){cx=GE.bek.x;cz=GE.bek.z}else if(W.cpId()==='sehir')return;GE.t-=dt;
     const R=R56();if(GE.t<=0||Math.hypot(cx-(GE.ux||1e9),cz-(GE.uz||1e9))>120){GE.t=.5;GE.ux=cx;GE.uz=cz;const ist=[];
-      for(let i=Math.floor((cx-R-GE.x0)/GE.ts);i<=Math.floor((cx+R-GE.x0)/GE.ts);i++)for(let j=Math.floor((cz-R-GE.z0)/GE.ts);j<=Math.floor((cz+R-GE.z0)/GE.ts);j++){if(i<0||j<0||GE.x0+i*GE.ts>GE.x1||GE.z0+j*GE.ts>GE.z1||cek56(i,j))continue;const t={i,j},d=uz56(t,cx,cz);if(d<R&&!GE.T.has(i+','+j))ist.push([d,i,j])}
+      for(let i=Math.floor((cx-R-GE.x0)/GE.ts);i<=Math.floor((cx+R-GE.x0)/GE.ts);i++)for(let j=Math.floor((cz-R-GE.z0)/GE.ts);j<=Math.floor((cz+R-GE.z0)/GE.ts);j++){if(i<0||j<0||GE.x0+i*GE.ts>GE.x1||GE.z0+j*GE.ts>GE.z1)continue;const t={i,j},d=uz56(t,cx,cz);if(d<R&&!GE.T.has(i+','+j))ist.push([d,i,j])}
       ist.sort((a,b)=>a[0]-b[0]);GE.ist=ist;for(const [k,t] of [...GE.T])if(uz56(t,cx,cz)>R+650&&t!==GE.is){at56(t);GE.T.delete(k)}
       for(const [d,i,j] of ist.slice(0,10))demet56(Math.floor(i/GE.bn)+'_'+Math.floor(j/GE.bn));if(GE.D.size>9){const L=[...GE.D].sort((a,b)=>a[1].u-b[1].u);for(const [k] of L.slice(0,GE.D.size-9))GE.D.delete(k)}}
     const t0=performance.now(),B1=butce||(touch?3.5:5);
@@ -16385,7 +16400,7 @@ if(f>0.05){a=max(step(abs(v-0.80),0.03),step(abs(v-0.10),0.03));a=max(a,step(mod
 {const wb=$('worldB');try{store.set('ank-world','real')}catch(e){}{const w8=$('world8');if(w8)w8.style.display='none';if(wb)wb.style.display='none'}
   if(REAL){const h=$('ovH'),p=$('ovP'),u=$('ovU'),n=$('ovN');if(h)h.textContent='Ankara Turu';
     if(p)p.textContent='Ankara\'nın gerçek sokakları, binaları ve tepeleriyle 1:1 Çankaya; Esenboğa ve Oran da haritada. Yürüyerek, arabayla, motorla, bisikletle, helikopterle ya da uçakla gez.';
-    if(u)u.innerHTML=[...(GUV.on?['<b>Hafif kip:</b> önceki açılış yarıda kaldığı için oyun bu kez daha hafif ayarla açıldı. Bir sonraki açılışta normale döner.']:[]),'<b>Yeni · Komşu hikâyeleri:</b> her apartmanın kendi meselesi, her komşunun ziyaret ettikçe ilerleyen kendi hikâyesi var. Zile bas, “Bu binada neler oluyor?” diye sor; üç komşuyu dinleyince karar senin.','<b>Gerçek yükseklikler:</b> bina katları ve tepeler uydu verisinden; yol, kaldırım, çim, tuğla ve kiremit gerçek fotoğraf dokularıyla. Haritada eksik 57 bin bina eklendi.','<b>Bütün Ankara:</b> Sincan, Etimesgut, Batıkent, Keçiören, Mamak, Gölbaşı, Çayyolu, Pursaklar ve aradaki bütün semtler gerçek sokakları ve binalarıyla haritada. Araçla git ya da Menü → Mekânlar → Ankara ilçeleri.',
+    if(u)u.innerHTML=[...(GUV.on?['<b>Hafif kip:</b> önceki açılış yarıda kaldığı için oyun bu kez daha hafif ayarla açıldı. Bir sonraki açılışta normale döner.']:[]),'<b>Yeni · Yollar ve boş arsalar:</b> köprü rampaları, üst geçitler ve alt geçitler düzeldi; ana yollardaki basamaklar kalktı. Merkeze 2.800 bina, 7.000 ağaç eklendi.','<b>Komşu hikâyeleri:</b> her apartmanın kendi meselesi, her komşunun ziyaret ettikçe ilerleyen kendi hikâyesi var. Zile bas, “Bu binada neler oluyor?” diye sor; üç komşuyu dinleyince karar senin.','<b>Gerçek yükseklikler:</b> bina katları ve tepeler uydu verisinden; yol, kaldırım, çim, tuğla ve kiremit gerçek fotoğraf dokularıyla. Haritada eksik 57 bin bina eklendi.','<b>Bütün Ankara:</b> Sincan, Etimesgut, Batıkent, Keçiören, Mamak, Gölbaşı, Çayyolu, Pursaklar ve aradaki bütün semtler gerçek sokakları ve binalarıyla haritada. Araçla git ya da Menü → Mekânlar → Ankara ilçeleri.',
       '<b>Yeni · Başka şehirler:</b> Esenboğa’da uçağa bin, kalkışı izle; İstanbul, İzmir, Antalya, Kapadokya ve Trabzon’a git. Vapur, tekne ve balon turu var.',
       '<b>Yeni · İki mod:</b> Serbest mod ve beş bölümlük Hikâye modu. Değiştirmek için Menü → Ayarlar → Mod.',
       '<b>Yeni · Dükkânlar:</b> sokaktaki bütün dükkânlara gir, alışveriş yap, kurye işi al. Eczaneden ilaç sağlığını artırır.',
