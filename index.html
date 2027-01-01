@@ -247,16 +247,17 @@ button:focus-visible{outline:3px solid var(--acc2);outline-offset:3px}
 </style>
 <div id="sheet" class="pan">
   <div class="sh"><strong>Menü</strong><button class="hb" id="closeB">Kapat</button></div>
+  <button class="hb" id="araB">🔍 Mekân ara</button>
   <h3>Görevler</h3>
   <ul id="missions"></ul>
   <button class="hb wide" id="raceB">Bulvar halka yarışına başla</button>
-  <h3>Haritalar (bölgeye git)</h3>
-  <div class="seg" id="tp"></div>
+  <div class="hik73"><h3>Haritalar (bölgeye git)</h3>
+  <div class="seg" id="tp"></div></div>
   <h3>Mekânlar (kapısına ışınlan)</h3>
   <div class="seg" id="mkK"></div><div class="seg" id="mkL" style="margin-top:8px"></div>
   <div id="getir54" hidden><h3>Araç getir (serbest mod)</h3><div class="seg"><button data-k="car">🚗 Araba</button><button data-k="moto">🏍 Motor</button><button data-k="bis">🚲 Bisiklet</button><button data-k="sct">🛴 Scooter</button><button data-k="heli">🚁 Helikopter</button></div></div>
-  <h3>Navigasyon</h3>
-  <div class="seg" id="navList"></div>
+  <div class="hik73"><h3>Navigasyon</h3>
+  <div class="seg" id="navList"></div></div>
   <h3>Gün saati</h3>
   <div class="seg" id="tod"></div>
   <h3>Hava (Telefon → Hava: tahmin) ve eğlence</h3>
@@ -2985,7 +2986,7 @@ const A34MH={
   'Asansörle seyir katına çık':{s:'Atakule\'nin dibindeki sarı asansör pedi'},
   'Seyir katında tam tur at':{s:'Seyir katında camların önünden dört yöne yürü'},
   'Dürbünle şehre bak':{s:'Seyir katındaki mavi dürbünler'},
-  'Terminal binasını gez':{s:'Esenboğa (Kızılay\'ın ~26 km kuzeydoğusu): Menü → Haritalar ya da taksi'},
+  'Terminal binasını gez':{s:'Esenboğa (Kızılay\'ın ~26 km kuzeydoğusu): Menü → Mekân ara ya da taksi'},
   'Uçakla Ankara turu':{s:'Esenboğa\'da merdivenden çık, bir koltuğa otur; uçak Çankaya üstünden döner'},
   'Uçağı kendin kaldır':{s:'Esenboğa\'da uçağın kokpitindeki pilot koltuğu'},
   'Kuleyle tam uçuş yap':{s:'Esenboğa: izinleri sırayla al, kalk ve in'},
@@ -10795,7 +10796,7 @@ vec4 texelColor=mapTexelToLinear(texture2D(map,a31u));diffuseColor*=texelColor;
     if(VEH&&(VEH.type==='car'||VEH.type==='moto')){const v=VEH,f=1.6,fx=-Math.sin(v.yaw),fz=-Math.cos(v.yaw),yf=W.ground(v.x+fx*f,v.z+fz*f,v.y+1),yb=W.ground(v.x-fx*f,v.z-fz*f,v.y+1),pt=Math.atan2(yf-yb,f*2);
       v.pitch8=(v.pitch8||0)+(pt-(v.pitch8||0))*Math.min(1,dt*8);v.g.rotation.x=v.pitch8;v.speed-=9.8*Math.sin(v.pitch8)*dt*.55}};
   const hud=()=>['stats','mis8'].forEach(id=>{const e=$(id);if(e)e.style.display='none'});
-  W.begin=()=>{toast('Gerçek Çankaya · deneme','Kızılay Meydanı. Sokaklar, binalar ve kotlar gerçek (OpenStreetMap, 1:1). Menü → Haritalar: ışınlan · Navigasyon: yol tarifi.');hud();
+  W.begin=()=>{toast('Gerçek Çankaya · deneme','Kızılay Meydanı. Sokaklar, binalar ve kotlar gerçek (OpenStreetMap, 1:1). Menü → Mekân ara: istediğin yere ışınlan.');hud();
     seen.add(W.M.lmk[0].n);homeSpawn();W.pocketHome();camInit=false};
   function menus(){const L=W.M.lmk,rep=id=>{let o=$(id);try{const n=o.cloneNode(false);o.parentNode.replaceChild(n,o);o=n}catch(e){}return o};
     if(!L.some(l=>l.home)){const h=W.M.home;L.unshift({n:'Evim (Çankaya)',x:h.out[0],z:h.out[1],tx:h.gate[0],tz:h.gate[1],i:'Hava Sokağı No: 7. Kapıdan girince bahçen ve evin.',home:1})}
@@ -16966,7 +16967,7 @@ transformed.x+=aOf.x/length(instanceMatrix[0].xyz);transformed.y+=aOf.y/length(i
       dur+=dt;if(!job&&!pts.size&&(!a||((dur>.12||!dt)&&(Math.abs(a.k/a.d/V.k-1)>.02||Math.abs(a.x-V.x)*V.k>VWm*.2||Math.abs(a.z-V.z)*V.k>VHm*.2))))basla();
       if(job){const t0=performance.now();for(;;){if(job.it.next().done){b=a;a=job.o;job=null;kirli=true;break}if(performance.now()-t0>9)break}}
       if((sonT-=dt)<=0){sonT=.25;kirli=true}if(kirli){kirli=false;kare()}};
-    /* dokunma: sürükle, iki parmakla yakınlaş, dokun */
+    HRT.el=el;/* dokunma: sürükle, iki parmakla yakınlaş, dokun */
     const yer=e=>{const r=el.getBoundingClientRect(),[x,y]=toLocal(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));return [x+VWm/2,y+VHm/2]};
     const yak=(f,x,y)=>{const wx=V.x+(x-VWm/2)/V.k,wz=V.z+(y-VHm/2)/V.k,k0=V.k;V.k=k0*f;sinir();V.x=wx-(x-VWm/2)/V.k;V.z=wz-(y-VHm/2)/V.k;sinir()};HRT.yak=yak;HRT.V=V;
     const dokun=(x,y)=>{let q=null,bd=26;for(const l of IC){if(!l.g)continue;const d=Math.hypot(X(l.x)-x,Z(l.z)-y);if(d<bd){bd=d;q=l}}sec=q||{n:'Seçtiğin nokta',x:V.x+(x-VWm/2)/V.k,z:V.z+(y-VHm/2)/V.k};const s=q?'':streetAt(sec.x,sec.z);if(s)sec.i=s;kart();kirli=true};HRT.dokun=dokun;
@@ -16980,13 +16981,84 @@ transformed.x+=aOf.x/length(instanceMatrix[0].xyz);transformed.y+=aOf.y/length(i
     const mm=$('map');if(mm.setAttribute){mm.setAttribute('role','button');mm.setAttribute('aria-label','Haritayı tam ekran aç')}mm.addEventListener('pointerdown',e=>e.stopPropagation());mm.addEventListener('click',e=>{e.stopPropagation();HRT.ac()})}
 
 
+  /* ================= A73 · mekân arama (RW kapsamı) =================
+     Kendi Türkçe klavyesi vardır: ekran CSS ile yan çevrildiğinde telefonun klavyesi yan açılır ve ekranı kapatır.
+     Kaynaklar: önemli yerler, girilen mekânlar, havalimanı, ilçeler, şehirler, mezarlıklar, dükkân ve firma adları (adlar.json), durak, mahalle, sokak. */
+  const K73A={on:false,q:'',L:[],ix:null,ad:false,son:[]};
+  {const duz=s=>(' '+s).toLocaleLowerCase('tr').replace(/[ıîì]/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/[üû]/g,'u').replace(/ö/g,'o').replace(/ç/g,'c').replace(/â/g,'a').replace(/['’`]/g,'').replace(/[^a-z0-9]+/g,' ').trimEnd(),kel=s=>s.charAt(0)+s.slice(1).toLocaleLowerCase('tr');
+    const TUR={};for(const [k,n,ids] of TUR50){const m=n.match(/^(\S+)\s+(.*)$/);for(const i of ids||[])TUR[i]=[m[1],m[2]]}
+    Object.assign(TUR,{bank:['🏦','Banka'],avm:['🏬','Alışveriş merkezi'],galeri:['🚗','Oto galeri'],cami:['🕌','Cami'],alacami:['🕌','Cami'],arslan:['🕌','Cami'],hbcami:['🕌','Cami'],hbturbe:['🕌','Türbe'],hospital:['🏥','Hastane'],karakol:['👮','Polis'],ray:['🚆','Başkentray istasyonu'],gar:['🚆','Gar'],tgar:['🚆','Gar'],metro:['🚇','Metro'],hotel:['🏨','Otel'],market:['🛒','Market'],burger:['🍔','Yeme içme'],doner:['🥙','Yeme içme'],konak:['☕','Yeme içme'],hamam:['♨️','Hamam'],havuz:['🏊','Havuz']});for(const k of TUR50.find(t=>t[0]==='muze')[2])TUR[k]=['🏛','Müze'];
+    const DI=['💊','☕','🍽','🛒','🏦','🥙','💈','👕','🥖','🍰','👓','💐','💍','🏠','✏️','📱','🛒','🧵'];
+    const ek=(A,n,e,t,o,x)=>{if(n)A.push(Object.assign({n,e,t,o,k:duz(n),kt:duz(t)},x))};
+    /* değişmeyen adlar bir kez dizine girer */
+    function sabit(){const A=[];
+      if(K63.ad){for(const c of K63.ad.values())for(const [x,z,s,n] of c)ek(A,n,DI[s]||'🏪',kel((SH25[s]||['DÜKKÂN'])[0]),3,{x,z,y:'d'});if(K65.U)for(const c of K65.U.values())for(const u of c){const n=firma(u);if(n)ek(A,n,UE[u[2]]||'🏢',UT[u[2]]||'Firma',3.2,{x:u[0],z:u[1],y:'d'})}}
+      for(const s of W.M.stops)ek(A,s[2]+' durağı','🚌','Otobüs durağı',4,{x:s[0],z:s[1],y:'d'});
+      const gor=new Set();for(const p of W.M.places.concat((W.M.gen&&W.M.gen.places)||[])){const k=p.n+(p.x/900|0)+(p.z/900|0);if(gor.has(k))continue;gor.add(k);ek(A,p.n,'📍',p.k==='village'?'Köy, mahalle':p.k==='town'?'İlçe':'Semt, mahalle',2,{x:p.x,z:p.z,y:'s'})}
+      /* sokaklar: adın bütün parçaları içinden ortadaki */const S=new Map();for(let e=0;e<G.E;e++)if(G.en[e]){let a=S.get(G.en[e]);if(!a)S.set(G.en[e],a=[]);a.push(e)}
+      for(const [i,es] of S){let sx=0,sz=0;const P=es.map(e=>{const j=(G.o[e]+G.o[e+1])>>1,x=G.px[j],z=G.pz[j];sx+=x;sz+=z;return [x,z]});sx/=P.length;sz/=P.length;const p=P.reduce((a,b)=>Math.hypot(a[0]-sx,a[1]-sz)<=Math.hypot(b[0]-sx,b[1]-sz)?a:b);ek(A,W.M.names[i-1],'🛣','Cadde, sokak',2.4,{x:p[0],z:p[1],y:'s'})}
+      return A}
+    const firma=u=>u[3],UE=['🎓','🏨','🏋️','🧳','🎭','🏢','🏥','🛍','🏪'],UT=['Kurs, okul','Otel, pansiyon','Spor','Seyahat','Gösteri, sahne','Firma','Sağlık, klinik','Çarşı','Dükkân, firma'];
+    function dizin(){if(!K73A.sb||K73A.ad!==!!K63.ad){K73A.ad=!!K63.ad;K73A.sb=sabit()}const A=[];
+      for(const l of W.M.lmk)ek(A,l.n,l.home?'🏠':'⭐',l.home?'Evin':'Önemli yer',0,{x:l.x,z:l.z,y:'l',l});
+      for(const q of yerler50()){const t=TUR[q.id]||['✨','Mekân'];ek(A,q.n,t[0],t[1],.5,{x:q.x,z:q.z,y:'m',l:q})}
+      for(const q of HV53){const c=W.c2r34(1,q.s[0],q.s[1]);ek(A,q.n,'✈️','Havalimanı',.8,{x:c[0],z:c[1],y:'l',l:q})}
+      for(const q of GE.ilce())ek(A,q.n,'🗺','İlçe, semt',1,{x:q.x,z:q.z,y:'l',l:q});
+      for(const k of Object.keys(YER55))ek(A,YER55[k].n,'🏙','Başka şehir',1,{x:0,z:0,km:YER55[k].km,y:'l',l:{n:YER55[k].n,sehir55:k,x:0,z:0}});
+      if(W.a69.K69.yer)for(const q of W.a69.K69.yer())ek(A,q.n,'🕊','Mezarlık',1.2,{x:q.x,z:q.z,y:'m',l:q});
+      K73A.ix=A.concat(K73A.sb)}
+    const mes=q=>q.km?q.km*1000:Math.hypot(q.x-K73A.c[0],q.z-K73A.c[1]),uz=d=>d>=1000?(d/1000).toFixed(1).replace('.',',')+' km':Math.max(10,Math.round(d/10)*10)+' m';
+    const semt=q=>{let b='',d=1600;for(const p of K73A.semt){const e=Math.hypot(p.x-q.x,p.z-q.z);if(e<d&&p.n!==q.n){d=e;b=p.n}}return b};
+    /* sıralama: tam ad, baştan, sözcük başı, sözcük içi, tür adı; eşitlikte önem ve yakınlık */
+    function bul(s){const k=duz(s).trim();if(!k)return [];const T=k.split(' '),O=[];for(const q of K73A.ix){const a=q.k;let p;if(a===' '+k)p=0;else if(a.startsWith(' '+k))p=a[k.length+1]===' '?.6:1.2;else{let m=0;for(const t of T){const v=a.includes(' '+t)?0:t.length>2&&a.includes(t)?2:q.kt.includes(' '+t)?2.2:99;if(v>m)m=v;if(v===99)break}if(m===99)continue;p=2+m}
+        const d=mes(q);O.push([p+q.o*.45+Math.min(3,d/2500),d,q])}
+      O.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const say=new Map(),R=[];for(const [,d,q] of O){if(R.some(r=>r.q.k===q.k&&Math.hypot(r.q.x-q.x,r.q.z-q.z)<220))continue;const c=say.get(q.k)||0;if(c>=4)continue;say.set(q.k,c+1);R.push({q,d});if(R.length>=40)break}return R}
+    /* dükkân: kapısının önündeki kaldırım; sokak ve semt: yol kenarı */
+    function yerles(q){const R=W.roadPt(q.x,q.z,160,true);if(!R)return null;const bos=(x,z)=>{const y=W.ground(x,z,1e4);return Math.abs(y-th(x,z))<1.3&&!W.blocked(x,z,y+.05,.4,1.7)};/* çatı ve köprü üstü sayılmaz */
+      if(q.y==='d'){const dx=R.x-q.x,dz=R.z-q.z,l=Math.hypot(dx,dz)||1;for(let d=1.2;d<l;d+=.6){const x=q.x+dx/l*d,z=q.z+dz/l*d;if(bos(x,z)&&bos(x+dx/l*.9,z+dz/l*.9))return {x,z,tx:q.x,tz:q.z}}}
+      for(const d of [7.5,6,9,11,14,4.5])for(const s of [1,-1]){const x=R.x-R.dz*d*s,z=R.z+R.dx*d*s;if(bos(x,z))return q.y==='d'?{x,z,tx:q.x,tz:q.z}:{x,z,tx:x+R.dx*10,tz:z+R.dz*10}}return {x:R.x,z:R.z,tx:R.x+R.dx*10,tz:R.z+R.dz*10}}
+    function git(q){kapat();openMenu(false);if(HRT.on)HRT.kapat();const a=q.y+'|'+q.n;K73A.son=[a].concat(K73A.son.filter(b=>b!==a)).slice(0,5);store.set('ank-ara73',JSON.stringify(K73A.son));
+      if(q.y==='l'){W.tele(q.l);return}if(q.y==='m'){if(q.l.s)W.tele(q.l);else git50(q.l);return}
+      const i=q.t,g=GE.dis(q.x,q.z)?null:yerles(q);W.tele({n:q.n,i,x:g?g.x:q.x,z:g?g.z:q.z,tx:g?g.tx:q.x,tz:g?g.tz:q.z-5});if(GE.bek)GE.bek.f=()=>{const h=yerles(q);if(!h)return;P.x=h.x;P.z=h.z;P.y=W.ground(h.x,h.z,1e4)+EYE;P.yaw=Math.atan2(-(h.tx-h.x),-(h.tz-h.z));camInit=false}}
+    const st=document.createElement('style');st.textContent=`.srb54 .hik73{display:none!important}#araB{width:100%;margin:2px 0 4px;background:#1f7a4d;color:#fff;box-shadow:0 3px 0 #155a38}.short #sheet #araB{min-height:42px;font-size:14.5px}
+#ara73{position:absolute;inset:0;z-index:12;display:none;pointer-events:auto;background:#f4efe5;color:#1f2a37;font-family:Inter,sans-serif;padding:max(10px,var(--st)) max(12px,var(--sr)) max(10px,var(--sb)) max(12px,var(--sl));gap:12px;user-select:none;-webkit-user-select:none}#ara73.on{display:flex}
+#ara73 button{border:0;font:600 15px Inter,sans-serif;color:#1f2a37;cursor:pointer;touch-action:manipulation}
+#ara73 .so{flex:0 0 54%;min-width:0;display:flex;flex-direction:column;gap:8px}#ara73 .sa{flex:1;min-width:0;display:flex;flex-direction:column}
+#ara73 .ku{display:flex;gap:8px}#ara73 .kt{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;height:44px;padding:0 6px 0 12px;font-size:17px;box-shadow:inset 0 0 0 2px #1f7a4d}
+#ara73 .yz{flex:1;min-width:0;white-space:nowrap;overflow:hidden;display:flex;justify-content:flex-start;align-items:center}#ara73 .yz.uzun{justify-content:flex-end}#ara73 .yz i{width:2px;height:21px;background:#1f7a4d;margin-left:1px;flex:none;animation:im73 1.1s steps(1) infinite}#ara73 .yz em{font-style:normal;color:#6a7280;margin-left:3px}@keyframes im73{50%{opacity:0}}
+#ara73 .sl{width:34px;height:34px;border-radius:50%;background:#e9e4d9;font-size:17px}#ara73 .kp{height:44px;padding:0 14px;border-radius:12px;background:#e3dccd}
+#ara73 .hz{display:flex;gap:6px;overflow-x:auto;flex:none;scrollbar-width:none}#ara73 .hz button{flex:none;height:34px;padding:0 12px;border-radius:17px;background:#fff;font-size:13px}
+#ara73 .kl{margin-top:auto;display:grid;gap:5px}#ara73 .kl div{display:flex;gap:4px;justify-content:center}#ara73 .kl button{flex:1 1 0;min-width:0;max-width:60px;height:clamp(34px,11.2vmin,46px);padding:0;border-radius:8px;background:#fff;font-size:18px;font-weight:500;box-shadow:0 1px 0 rgba(31,42,55,.28);touch-action:none}#ara73 .kl button:active{background:#cfe6d9}#ara73 .kl button.g{flex:1.7 1 0;max-width:none;background:#ddd5c5;font-size:14px;font-weight:600}#ara73 .kl button.b{flex:6 1 0;max-width:none;font-size:14px}
+#ara73 h4{margin:0 0 6px;font-size:13px;font-weight:600;color:#5b6573;min-height:18px}#ara73 .ls{flex:1;min-height:0;overflow:auto;display:grid;align-content:start;gap:6px;touch-action:pan-y;-webkit-overflow-scrolling:touch}.rot #ara73 .ls,.rot #ara73 .hz{touch-action:auto}
+#ara73 .ls button{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;border-radius:12px;padding:7px 12px;min-height:50px;width:100%}#ara73 .ls button u{text-decoration:none;font-size:20px;width:26px;text-align:center;flex:none}#ara73 .ls button span{flex:1;min-width:0;line-height:1.25}#ara73 .ls button b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ara73 .ls button small{display:block;font-size:12.5px;font-weight:400;color:#5b6573;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ara73 .ls button s{text-decoration:none;flex:none;font-size:13px;color:#1f7a4d}#ara73 .ls p{margin:8px 2px;font-size:14px;line-height:1.45;color:#5b6573}
+#ara73.kyok .kl{display:none}#ara73.kyok.on{flex-direction:column;align-items:center}#ara73.kyok .so{flex:none}#ara73.kyok .so,#ara73.kyok .sa{width:min(720px,100%)}.narrow #ara73.on{flex-direction:column-reverse}.narrow #ara73 .so{flex:none}.narrow #ara73 .kl{margin-top:0}
+#hrt .ha{position:absolute;top:max(12px,var(--st));left:max(12px,var(--sl));height:44px;border-radius:22px;padding:0 16px}@media (prefers-reduced-motion:reduce){#ara73 .yz i{animation:none}}`;document.head&&document.head.appendChild(st);
+    const el=document.createElement('div');el.id='ara73';const satir=s=>'<div>'+[...s].map(c=>`<button data-h="${c}">${c}</button>`).join('');
+    el.innerHTML='<div class="so"><div class="ku"><div class="kt"><span aria-hidden="true">🔍</span><div class="yz" role="textbox" aria-label="Mekân adı"></div><button class="sl" data-h="C" aria-label="Yazıyı temizle">×</button></div><button class="kp">Kapat</button></div><div class="hz">'+['Eczane','Market','Kafe','Metro','Hastane','Otel','Banka','Müze','Cami'].map(h=>`<button data-w="${h}">${h}</button>`).join('')+'</div><div class="kl">'+satir('1234567890')+'</div>'+satir('qwertyuıopğü')+'</div>'+satir('asdfghjklşi')+'</div>'+satir('zxcvbnmöç.')+'<button class="g" data-h="S" aria-label="Son harfi sil">⌫</button></div><div><button class="b" data-h=" ">boşluk</button></div></div></div><div class="sa"><h4></h4><div class="ls"></div></div>';
+    const Q=s=>el.querySelector(s);let yen=0;
+    function ciz(){const yz=Q('.yz'),s=K73A.q;yz.textContent='';const t=document.createElement('span');t.textContent=s;t.style.whiteSpace='pre';yz.appendChild(t);yz.appendChild(document.createElement('i'));if(!s){const e=document.createElement('em');e.textContent='Mekân, dükkân, sokak…';yz.appendChild(e)}yz.classList.toggle('uzun',yz.scrollWidth>yz.clientWidth+1);Q('.sl').style.visibility=s?'':'hidden';
+      const ls=Q('.ls');ls.textContent='';ls.scrollTop=0;let R;if(duz(s).trim()){R=bul(s);Q('h4').textContent=R.length?'Dokun, oraya ışınlan':''}else{const A=K73A.son.map(a=>K73A.ix.find(q=>q.y+'|'+q.n===a)).filter(Boolean);Q('h4').textContent=A.length?'Son gittiklerin ve öneriler':'Öneriler';for(const q of K73A.ix){if(A.length>=14||q.o)break;if(!A.includes(q))A.push(q)}R=A.map(q=>({q,d:mes(q)}))}
+      K73A.L=R;R.forEach(({q,d},i)=>{const b=document.createElement('button'),u=document.createElement('u'),p=document.createElement('span'),n=document.createElement('b'),m=document.createElement('small'),z=document.createElement('s');b.dataset.i=i;u.textContent=q.e;n.textContent=q.n;const y=q.km?'':semt(q);m.textContent=q.t+(y?' · '+y:'');z.textContent=uz(d);p.appendChild(n);p.appendChild(m);b.appendChild(u);b.appendChild(p);b.appendChild(z);ls.appendChild(b)});
+      if(!R.length){const p=document.createElement('p');p.textContent=K63.ad?'“'+s+'” bulunamadı. Daha kısa yazmayı ya da türünü aramayı dene: eczane, kafe, metro.':'Dükkân adları yükleniyor, birazdan görünecek.';ls.appendChild(p)}}
+    function yaz(h){if(h==='C')K73A.q='';else if(h==='S')K73A.q=[...K73A.q].slice(0,-1).join('');else if(K73A.q.length<40&&!(h===' '&&(!K73A.q||K73A.q.endsWith(' '))))K73A.q+=h;ciz()}
+    function ac(){if(K73A.on||!W.ready||CUT.on)return;yuk63();K73A.on=true;K73A.q='';for(const k in keys)keys[k]=false;K73A.c=W.pk()?W.anchor():VEH?[VEH.x,VEH.z]:[P.x,P.z];K73A.semt=W.M.places.concat(((W.M.gen&&W.M.gen.places)||[]).filter(p=>GE.dis(p.x,p.z)));try{K73A.son=JSON.parse(store.get('ank-ara73')||'[]')}catch(e){K73A.son=[]}
+      if(!el.parentNode)$('root').appendChild(el);el.classList.toggle('kyok',!touch);el.classList.add('on');dizin();ciz();clearInterval(yen);if(!K63.ad)yen=setInterval(()=>{if(!K73A.on||K63.ad||K63.hata){clearInterval(yen);if(K73A.on&&K63.ad){dizin();ciz()}}},300)}
+    function kapat(){K73A.on=false;el.classList.remove('on');clearInterval(yen)}
+    for(const t of ['pointerdown','pointermove','pointerup','pointercancel','wheel'])el.addEventListener(t,e=>{e.stopPropagation();if(t!=='pointerdown')return;const b=e.target.closest&&e.target.closest('.kl button');if(b){e.preventDefault();yaz(b.dataset.h)}});
+    el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest&&e.target.closest('button');if(!b||b.closest('.kl'))return;if(b.classList.contains('kp'))return kapat();if(b.dataset.h)return yaz(b.dataset.h);if(b.dataset.w){K73A.q=b.dataset.w.toLocaleLowerCase('tr');return ciz()}const r=K73A.L[+b.dataset.i];if(r)git(r.q)});
+    addEventListener('keydown',e=>{if(!K73A.on)return;e.stopPropagation();if(e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='Escape')kapat();else if(e.key==='Backspace'){e.preventDefault();yaz('S')}else if(e.key==='Enter'){const b=document.activeElement;if(b&&b.closest&&b.closest('#ara73'))return;if(K73A.q&&K73A.L[0])git(K73A.L[0].q)}else if(e.key.length===1){e.preventDefault();yaz(e.key)}},true);
+    const mb=$('araB');if(mb)mb.addEventListener('click',()=>{openMenu(false);ac()});
+    const hr=$('hrt')||HRT.el;if(hr){const b=document.createElement('button');b.className='ha';b.textContent='🔍 Ara';b.addEventListener('click',e=>{e.stopPropagation();ac()});hr.appendChild(b)}
+    Object.assign(K73A,{ac,kapat,yaz,bul,git,yerles,dizin,el});W.a73a=K73A}
+
   return W})();
 
 /* A13 · dünya seçimi: Klasik Ankara ↔ Gerçek Çankaya (deneme); seçim saklanır, sayfa yeniden yüklenir */
 {const wb=$('worldB');try{store.set('ank-world','real')}catch(e){}{const w8=$('world8');if(w8)w8.style.display='none';if(wb)wb.style.display='none'}
   if(REAL){const h=$('ovH'),p=$('ovP'),u=$('ovU'),n=$('ovN');if(h)h.textContent='Ankara Turu';
     if(p)p.textContent='Ankara\'nın gerçek sokakları, binaları ve tepeleriyle 1:1 Çankaya; Esenboğa ve Oran da haritada. Yürüyerek, arabayla, motorla, bisikletle, helikopterle ya da uçakla gez.';
-    if(u)u.innerHTML=[...(GUV.on?['<b>Hafif kip:</b> önceki açılış yarıda kaldığı için oyun bu kez daha hafif ayarla açıldı. Bir sonraki açılışta normale döner.']:[]),'<b>Yeni · Paraşüt Kulesi:</b> Hipodrom Caddesi\'nde; asansörle çık, tepeden paraşütle in. Dik sokaklarda gerçek basamaklar ve küpeşte.','<b>Yollar:</b> bütün Ankara\'da yama, kazı izi, çatlak, rögar kapağı, lastik izi; kaldırımda değişmiş taşlar ve lekeler.','<b>Karşıyaka Mezarlığı:</b> gerçek sınırı, yolları ve kapılarıyla; Ankara\'daki öteki mezarlıklar da düzenlendi. Taşlarda ad yazmaz.','<b>Tunalı Hilmi:</b> Kuğulu Pasajı, Tunalı Pasajı ve karşısındaki binalar fotoğraftan; güneyde camlı cumbalı ve brüt beton apartmanlar.','<b>Ulus Meydanı:</b> İş Bankası, Sümerbank, Ziraat Bankası, EGO kulesi ve çarşılar fotoğraflara bakılarak modellendi.','<b>Ana caddeler:</b> bulvar, Ziya Gökalp, Ulus, Tunalı ve çevresinde işhanı cepheleri; Ziya Gökalp sırası fotoğrafa göre.','<b>Bina tabelaları:</b> Kızılay\'da fotoğraflardaki firma adları; bütün Ankara\'da kurs, otel, acente ve mağaza levhaları.','<b>Işık ve gökyüzü:</b> fotoğraftan bulutlar, daha sıcak güneş, binaların dibinde ve balkon altlarında yumuşak gölge.','<b>Dükkân adları:</b> tabelalarda OpenStreetMap\'teki gerçek adlar var; yakın binaların pencereleri artık kabartmalı.','<b>Kızılay Meydanı:</b> meydandaki dokuz bina fotoğraflara bakılarak yeniden yapıldı; cepheler artık gerçek girinti çıkıntılı.','<b>Güvenpark:</b> Güven Anıtı (sadeleştirilmiş), ağaçlı yataklar, banklar; Atatürk Bulvarı boyunca çınarlar ve refüj çiti.','<b>Yollar ve boş arsalar:</b> köprü rampaları, üst geçitler ve alt geçitler düzeldi; ana yollardaki basamaklar kalktı. Merkeze 2.800 bina, 7.000 ağaç eklendi.','<b>Komşu hikâyeleri:</b> her apartmanın kendi meselesi, her komşunun ziyaret ettikçe ilerleyen kendi hikâyesi var. Zile bas, “Bu binada neler oluyor?” diye sor; üç komşuyu dinleyince karar senin.','<b>Gerçek yükseklikler:</b> bina katları ve tepeler uydu verisinden; yol, kaldırım, çim, tuğla ve kiremit gerçek fotoğraf dokularıyla. Haritada eksik 57 bin bina eklendi.','<b>Bütün Ankara:</b> Sincan, Etimesgut, Batıkent, Keçiören, Mamak, Gölbaşı, Çayyolu, Pursaklar ve aradaki bütün semtler gerçek sokakları ve binalarıyla haritada. Araçla git ya da Menü → Mekânlar → Ankara ilçeleri.',
+    if(u)u.innerHTML=[...(GUV.on?['<b>Hafif kip:</b> önceki açılış yarıda kaldığı için oyun bu kez daha hafif ayarla açıldı. Bir sonraki açılışta normale döner.']:[]),'<b>Yeni · Mekân ara:</b> Menü → Mekân ara. Mekân, dükkân, sokak ya da semt adını yaz, dokun, oradasın.',
+      '<b>Paraşüt Kulesi:</b> Hipodrom Caddesi\'nde; asansörle çık, tepeden paraşütle in. Dik sokaklarda gerçek basamaklar ve küpeşte.','<b>Yollar:</b> bütün Ankara\'da yama, kazı izi, çatlak, rögar kapağı, lastik izi; kaldırımda değişmiş taşlar ve lekeler.','<b>Karşıyaka Mezarlığı:</b> gerçek sınırı, yolları ve kapılarıyla; Ankara\'daki öteki mezarlıklar da düzenlendi. Taşlarda ad yazmaz.','<b>Tunalı Hilmi:</b> Kuğulu Pasajı, Tunalı Pasajı ve karşısındaki binalar fotoğraftan; güneyde camlı cumbalı ve brüt beton apartmanlar.','<b>Ulus Meydanı:</b> İş Bankası, Sümerbank, Ziraat Bankası, EGO kulesi ve çarşılar fotoğraflara bakılarak modellendi.','<b>Ana caddeler:</b> bulvar, Ziya Gökalp, Ulus, Tunalı ve çevresinde işhanı cepheleri; Ziya Gökalp sırası fotoğrafa göre.','<b>Bina tabelaları:</b> Kızılay\'da fotoğraflardaki firma adları; bütün Ankara\'da kurs, otel, acente ve mağaza levhaları.','<b>Işık ve gökyüzü:</b> fotoğraftan bulutlar, daha sıcak güneş, binaların dibinde ve balkon altlarında yumuşak gölge.','<b>Dükkân adları:</b> tabelalarda OpenStreetMap\'teki gerçek adlar var; yakın binaların pencereleri artık kabartmalı.','<b>Kızılay Meydanı:</b> meydandaki dokuz bina fotoğraflara bakılarak yeniden yapıldı; cepheler artık gerçek girinti çıkıntılı.','<b>Güvenpark:</b> Güven Anıtı (sadeleştirilmiş), ağaçlı yataklar, banklar; Atatürk Bulvarı boyunca çınarlar ve refüj çiti.','<b>Yollar ve boş arsalar:</b> köprü rampaları, üst geçitler ve alt geçitler düzeldi; ana yollardaki basamaklar kalktı. Merkeze 2.800 bina, 7.000 ağaç eklendi.','<b>Komşu hikâyeleri:</b> her apartmanın kendi meselesi, her komşunun ziyaret ettikçe ilerleyen kendi hikâyesi var. Zile bas, “Bu binada neler oluyor?” diye sor; üç komşuyu dinleyince karar senin.','<b>Gerçek yükseklikler:</b> bina katları ve tepeler uydu verisinden; yol, kaldırım, çim, tuğla ve kiremit gerçek fotoğraf dokularıyla. Haritada eksik 57 bin bina eklendi.','<b>Bütün Ankara:</b> Sincan, Etimesgut, Batıkent, Keçiören, Mamak, Gölbaşı, Çayyolu, Pursaklar ve aradaki bütün semtler gerçek sokakları ve binalarıyla haritada. Araçla git ya da Menü → Mekânlar → Ankara ilçeleri.',
       '<b>Yeni · Başka şehirler:</b> Esenboğa’da uçağa bin, kalkışı izle; İstanbul, İzmir, Antalya, Kapadokya ve Trabzon’a git. Vapur, tekne ve balon turu var.',
       '<b>Yeni · İki mod:</b> Serbest mod ve beş bölümlük Hikâye modu. Değiştirmek için Menü → Ayarlar → Mod.',
       '<b>Yeni · Dükkânlar:</b> sokaktaki bütün dükkânlara gir, alışveriş yap, kurye işi al. Eczaneden ilaç sağlığını artırır.',
@@ -17012,10 +17084,10 @@ transformed.x+=aOf.x/length(instanceMatrix[0].xyz);transformed.y+=aOf.y/length(i
       '<b>Yeni · Tarihî Ankara Garı ve ana hat trenleri:</b> 1937 gar binası (Şekip Akalın) Hipodrom tarafında: ana hat gişeleri, kalkış panosu, berber ve Gar Gazinosu. Doğu Ekspresi, Güney Kurtalan, Van Gölü, İzmir Mavi ve Ankara Ekspresi 2026 tarifesine göre; Peron 1–2\'den bin, Elmadağ, Polatlı, Kayseri ya da Kars\'a git, dönüş treniyle gel. Yanında Atatürk Konutu ve Demiryolları Müzesi, Atatürk Vagonu. Kocatepe Camii yeni görünümünde.',
       '<b>Yeni · YHT ve Ankara Garı:</b> Celal Bayar Bulvarı\'ndaki Ankara YHT Garı\'nda gişeler, bilet makineleri, kalkış ve varış panoları. Gidiş-dönüş bileti al, kalkışa 60 dk kala yürüyen merdivenle perona in, trene bin, pencereden şehri izle. İstanbul, Eskişehir, Konya ve Sivas seferleri 2026 tarifesine göre.',
       '<b>Yeni · Tek harita:</b> klasik Ankara\'nın yerleri ve görevleri gerçek Çankaya\'ya taşındı: Anıtkabir (saygı nöbeti ve nöbet değişimi, Şeref Holü, müze ve kuleler), Atakule seyir katı ve dürbünler, Kocatepe Camii\'nin içi, Ulus\'ta güvercinler ve Kurtuluş Savaşı Müzesi (I. TBMM), Gençlik Parkı lunaparkında dönme dolap, Kuğulu Park\'ta kuğular, Tunalı\'da kafe masaları, çatılarda zıplama pedleri.',
-      '<b>Yeni · Esenboğa ve Oran:</b> havalimanı gerçek yerinde, Kızılay\'ın yaklaşık 26 km kuzeydoğusunda: terminal, uçakla Çankaya turu, pilot koltuğu, kuleyle tam uçuş, paraşüt. Oran\'da Sinpaş Altınoran (Altın Kuleler, göl ve sandallar, Yüzyıl Meydanı su gösterisi) ve Güneypark 1 Sitesi. Menü → Haritalar ya da Telefon → Taksi; helikopterle de uçabilirsin.',
+      '<b>Yeni · Esenboğa ve Oran:</b> havalimanı gerçek yerinde, Kızılay\'ın yaklaşık 26 km kuzeydoğusunda: terminal, uçakla Çankaya turu, pilot koltuğu, kuleyle tam uçuş, paraşüt. Oran\'da Sinpaş Altınoran (Altın Kuleler, göl ve sandallar, Yüzyıl Meydanı su gösterisi) ve Güneypark 1 Sitesi. Menü → Mekân ara ya da Telefon → Taksi; helikopterle de uçabilirsin.',
       '<b>Görevler:</b> Menü → Görevler: Simit avı (40 simit), Ankara kedileri (6), Bulvar halka yarışı (Ulus → Kızılay, Atatürk Bulvarı), Ankara turu ve bölge görevleri. Telefon → Görevler: günlük görevler ve ödüller.',
       '<b>Gerçek harita:</b> OpenStreetMap\'ten 30 bin bina, 9 bin yol, parklar ve ağaçlar; uydu kotlarıyla yokuşlar (Kızılay 863 m, Atakule 1.072 m). Harita dışındaki Ankara uzak arazi olarak görünür.',
-      '<b>Ulaşım:</b> araç trafiği tek yönlere ve ışıklara uyar; metro, Başkentray, YHT, ana hat trenleri, EGO otobüsleri, dolmuş ve taksi. Menü → Navigasyon: gerçek sokaklardan yol tarifi.',
+      '<b>Ulaşım:</b> araç trafiği tek yönlere ve ışıklara uyar; metro, Başkentray, YHT, ana hat trenleri, EGO otobüsleri, dolmuş ve taksi. Haritada bir yere dokun → Yol tarifi: gerçek sokaklardan götürür.',
       '<b>Hayat ve hikâye:</b> evin Hava Sokağı No: 7\'de; market, banka, AVM, hamam, opera, havuz, galeri, polis ve hastane; mahalle ve komşular; hikâye Bölüm 1–2; takvim, hava ve kış.'].map(t=>'<li>'+t+'</li>').join('');
     if(n)n.textContent='Veri: © OpenStreetMap katkıcıları (ODbL) · Copernicus WorldDEM-30 verisiyle üretildi (© DLR e.V. 2010-2014, © Airbus Defence and Space GmbH 2014-2018; COPERNICUS, Avrupa Birliği ve ESA) · Bina yükseklikleri: GlobalBuildingAtlas, TU München (CC BY-NC 4.0), uydu tahmini · Dokular: Poly Haven (CC0). Ticari olmayan oyun. Esenboğa, Altınoran ve Güneypark\'taki yapılar temsilîdir, Oran\'ın konumu yaklaşıktır.'}}
 function choose(title,opts){const el=$('choice');el.innerHTML='';const h=document.createElement('strong');h.textContent=title;el.appendChild(h);
