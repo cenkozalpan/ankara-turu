@@ -965,7 +965,7 @@ FAC24.tas57=Object.assign(function(g,wall,wins){const PAL=['#c3aa9c','#b99f92','
     if(fy<3){f24(g,'#c6b0a2',0,Y+60,256,4);f24(g,'rgba(0,0,0,.18)',0,(Y+64)%256,256,1)}}
 },{p:{litP:.3},fr:true,fc:'#6a4a32',sh:.1,post(g){for(let fy=0;fy<3;fy++)g57(g,19,45,fy*64+36),g57(g,147,173,fy*64+36)}});
 FAC24.tug57=Object.assign(function(g,wall,wins){const BR=['#9c6a55','#90604c','#a5745d','#876050'];
-  for(let y=0,r=0;y<256;y+=5,r++)for(let x=(r%2)*5-10;x<256;x+=10){g.fillStyle=shade(BR[Math.random()*4|0],(Math.random()-.5)*.1);g.fillRect(x,y,9.2,4.2)}
+  f24(g,BR[0],0,0,256,256);for(let i=0;i<900;i++){g.fillStyle=shade(BR[Math.random()*4|0],(Math.random()-.5)*.08);g.globalAlpha=.5;g.fillRect(Math.random()*256,Math.random()*256,4+Math.random()*9,1.4)}g.globalAlpha=1;
   for(let fy=0;fy<4;fy++){const Y=fy*64;f24(g,wall,0,Y+56,256,8);f24(g,'rgba(0,0,0,.22)',0,(Y+64)%256,256,2);
     f24(g,'#827d75',130,Y,124,56);cg24(g,130,Y,124,12,.32);wins.push([14,Y+12,40,30],[84,Y+14,26,28],[138,Y+6,20,42],[178,Y+12,62,30]);f24(g,wall,10,Y+43,48,4);f24(g,wall,80,Y+43,34,4);st24(g,14,Y+47,40,10,.2,3)}
   for(const x of [0,64,124,252])f24(g,shade(wall,-.04),x,0,6,256)
@@ -1011,6 +1011,9 @@ function dec24(){if(DEC24)return DEC24;const [c,g]=cvs(512,128);
   torn(462,26,40,62,'#2c3e63');g.fillStyle='#f2c84b';g.fillRect(466,32,32,18);lines(462,54,40,32,'#e9e4d8',5);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(462,26,40,62);   // solmuş konser afişi
   const t=new THREE.CanvasTexture(c);t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;return DEC24=t}
 const GR0={value:new THREE.Vector4(0,0,0,0)};
+/* ===== A58 · fotoğraf dokuları (Poly Haven, CC0): zemin.png r asfalt g kilitli parke b çim · duvar.png r sıva g tuğla b kiremit. Gelene kadar düz ton ===== */
+const DOKU58={};
+function doku58(ad,ton,hazir){let t=DOKU58[ad];if(!t){const [c,g]=cvs(512,512);g.fillStyle=ton;g.fillRect(0,0,512,512);t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;DOKU58[ad]=t;t.userData={f:[]};if(typeof Image!=='undefined')try{const im=new Image();im.onload=()=>{g.drawImage(im,0,0,512,512);t.needsUpdate=true;t.userData.ok=1;for(const f of t.userData.f)f(im)};im.src='cankaya/doku/'+ad+'.png'}catch(e){}}if(hazir)t.userData.f.push(hazir);return t}
 /* ===== A52 · Kızılay cepheleri (Mapillary sokak fotoğraflarına bakılarak; marka ve yazı alınmadı) =====
    k52kare beton karelaj ve mavi cam, k52bant krem beton ve kesintisiz bant pencere, k52per turuncu-kahve çerçeveli camlı çarşı, k52tas açık granit levha ve koyu mavi cam */
 FAC24.k52kare=Object.assign(function(g,wall,wins){
@@ -1029,7 +1032,13 @@ FAC24.k52tas=Object.assign(function(g,wall,wins){
 /* zemin kiri (kot yüksekliği = vUv.y·14 m; gerçek dünya duvar UV'si) + afiş/grafiti; tüm örnekler tekdüze dallarda */
 const GR24=`
 #ifdef USE_MAP
-if(uGr.x>0.0){float hb24=(vUv.y-vAw24.z)*14.0;
+if(uGr.x>0.0){
+#ifdef USE_ROUGHNESSMAP
+  {vec3 dw58=texture2D(uDk58,vUv*6.0).rgb;float br58=texture2D(uDk58,vUv*4.667).g,wm58=1.0-step(0.004,texture2D(roughnessMap,vUv).r),ds58=distance(vImW,uImP>0.5?uImCam:cameraPosition);
+  float rd58=uGr2.z*step(diffuseColor.b*1.5,diffuseColor.r);
+  diffuseColor.rgb*=1.0+wm58*(1.0-smoothstep(14.0,60.0,ds58))*mix(0.55*(dw58.r-0.5),1.5*(br58-0.6),rd58);}
+#endif
+float hb24=(vUv.y-vAw24.z)*14.0;
   float gn24=imHash(vec2(floor(vUv.x*22.0),1.7))*0.6+imHash(vec2(floor(vUv.x*6.0),4.3))*0.4;
   float gb24=1.0-smoothstep(0.0,mix(0.8,2.2,gn24),hb24);
   diffuseColor.rgb*=mix(vec3(1.0),vec3(0.66,0.62,0.56),uGr.x*gb24*gb24);
@@ -1046,9 +1055,9 @@ if(uGr.x>0.0){float hb24=(vUv.y-vAw24.z)*14.0;
 #endif
 }
 #endif`;
-function imHook24(sh){imHook.call(this,sh);sh.uniforms.uGr=this.userData.gr||GR0;sh.uniforms.uGr2=this.userData.gr2||GR0;sh.uniforms.uDecT={value:dec24()};
+function imHook24(sh){imHook.call(this,sh);sh.uniforms.uGr=this.userData.gr||GR0;sh.uniforms.uGr2=this.userData.gr2||GR0;sh.uniforms.uDecT={value:dec24()};sh.uniforms.uDk58={value:doku58('duvar','rgb(128,153,189)')};
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 aw24;\nvarying vec4 vAw24;').replace('#include <begin_vertex>','#include <begin_vertex>\nvAw24=aw24;');
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec4 uGr;\nuniform vec4 uGr2;\nvarying vec4 vAw24;\nuniform sampler2D uDecT;').replace('#include <color_fragment>','#include <color_fragment>\n'+GR24)}
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec4 uGr;\nuniform vec4 uGr2;\nvarying vec4 vAw24;\nuniform sampler2D uDecT;uniform sampler2D uDk58;').replace('#include <color_fragment>','#include <color_fragment>\n'+GR24)}
 
 /* facades: 4 bays x 4 floors per 14 m tile; window mask in rm.r for interior mapping */
 function facadeCanvases(kind,wall,glTop,glBot,o={}){
@@ -8315,14 +8324,14 @@ function mk24(){if(MK24)return;MK24=true;
   MATS.a60a=G(facade('a60a','#e7e0d2','#5d707d','#1c242a'),.85,.2,.9,.8);MATS.a60b=G(facade('a60b','#e4ded3','#61757f','#1c242a'),.85,.16,.9,.8);
   MATS.site=G(facade('site','#efeeea','#7393a8','#1a2c39'),.3,0,.35,.6);MATS.kamu=G(facade('kamu','#b8a69c','#56656f','#182026',{office:true}),.45,0,.5,.9);
   MATS.k52kare=G(facade('k52kare','#b9b3a8','#7ea6c6','#1d3b58',{office:true}),.5,.06,.7,.6);MATS.k52bant=G(facade('k52bant','#ddd5c4','#7d92a0','#1d2830',{office:true}),.5,.08,.8,.8);MATS.k52per=G(facade('k52per','#9c6440','#a9c3d1','#3a4f5c',{office:true}),.3,0,.3,.2);MATS.k52tas=G(facade('k52tas','#c9c4ba','#4f7396','#10233a',{office:true}),.35,0,.4,.4);
-  MATS.tas57=G(facade('tas57','#dccbb9','#56636a','#1b2226'),.8,.16,.9,.8);MATS.tug57=G(facade('tug57','#cfc8bc','#5d707d','#1c242a'),.8,.16,.8,.7);MATS.yap57=G(facade('yap57','#efe6d3','#67808f','#1c262d'),.6,.1,.7,.5);MATS.man57=G(facade('man57','#efece4','#6f8a9a','#1d2a33'),.35,.05,.4,.3);MATS.rez57=G(facade('rez57','#ece9e2','#7ba0b8','#17242e'),.2,0,.2,.3);MATS.tok57=G(facade('tok57','#e6ddcb','#66808f','#1c262d'),.45,.05,.6,.5);
+  MATS.tas57=G(facade('tas57','#dccbb9','#56636a','#1b2226'),.8,.16,.9,.8);MATS.tug57=G(facade('tug57','#cfc8bc','#5d707d','#1c242a'),.8,.16,.8,.7);MATS.tug57.userData.gr2.value.z=1;MATS.yap57=G(facade('yap57','#efe6d3','#67808f','#1c262d'),.6,.1,.7,.5);MATS.man57=G(facade('man57','#efece4','#6f8a9a','#1d2a33'),.35,.05,.4,.3);MATS.rez57=G(facade('rez57','#ece9e2','#7ba0b8','#17242e'),.2,0,.2,.3);MATS.tok57=G(facade('tok57','#e6ddcb','#66808f','#1c262d'),.45,.05,.6,.5);
   MATS.villa=G(facade('villa','#f2eee6','#56676f','#1a2228'),.5,0,.6,.5);MATS.ev2=G(facade('ev2','#ece3d2','#4e5c64','#1a2228'),.9,.14,1,0);
   const [c,g]=cvs(256);g.fillStyle='#e2e2e2';g.fillRect(0,0,256,256);const RH=256/12,CW=16;
   for(let r=0;r<12;r++){const y=r*RH;for(let i=0;i<16;i++){const x=i*CW,v=(200+Math.random()*40-(Math.random()<.06?50:0))|0,gr=g.createLinearGradient(0,y,0,y+RH);
       gr.addColorStop(0,`rgb(${v+18},${v+18},${v+18})`);gr.addColorStop(.75,`rgb(${v},${v},${v})`);gr.addColorStop(1,`rgb(${v-60},${v-60},${v-60})`);g.fillStyle=gr;g.fillRect(x,y,CW,RH);
       g.fillStyle='rgba(0,0,0,.22)';g.fillRect(x+CW-1.5,y,1.5,RH);g.fillStyle='rgba(0,0,0,.1)';g.fillRect(x+CW*.45,y+2,1,RH-4);g.fillStyle='rgba(255,255,255,.1)';g.fillRect(x+2,y+1,CW-5,1.5)}
     g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,y+RH-1.5,256,1.5)}
-  grain(g,256,256,14);const tt=new THREE.CanvasTexture(c);tt.wrapS=tt.wrapT=THREE.RepeatWrapping;tt.encoding=THREE.sRGBEncoding;tt.anisotropy=4;const m=std({map:gravelT,roughness:.9,color:0xe0dfdb,vertexColors:true});
+  grain(g,256,256,14);const tt=new THREE.CanvasTexture(c);tt.wrapS=tt.wrapT=THREE.RepeatWrapping;tt.encoding=THREE.sRGBEncoding;tt.anisotropy=8;doku58('duvar','rgb(128,153,189)',im=>{const [q,h]=cvs(512);h.drawImage(im,0,0,512,512);const d=h.getImageData(0,0,512,512),a=d.data;for(let i=0;i<a.length;i+=4)a[i]=a[i+1]=a[i+2]=Math.min(255,a[i+2]*1.14);h.putImageData(d,0,0);c.width=c.height=512;for(const [x,y] of [[0,0],[256,0],[0,256],[256,256]])g.drawImage(q,x,y,256,256);tt.needsUpdate=true});const m=std({map:gravelT,roughness:.9,color:0xe0dfdb,vertexColors:true});
   m.onBeforeCompile=sh=>{sh.uniforms.uTileT={value:tt};
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uTileT;')
       .replace('#include <map_fragment>',`float tk24=0.0;
@@ -10182,8 +10191,8 @@ vec2 c26=vec2(mod(aSlot,4.0),floor(aSlot/4.0));vUv=vec2((uv.x+c26.x)/4.0,(uv.y+1
   /* ---------------- arazi ağları ---------------- */
   const CS=256,NB=16,TX=512;let nearM=null,farM=null,ovTex=null;const TCH=new Map(),tpool=[];
   const NUNI={uTm:{value:0},uNear:{value:new THREE.Vector4(1e9,1e9,-1e9,-1e9)},uWet:{value:0},uOv:{value:new THREE.Vector4(1e9,1e9,-1e9,-1e9)},uGrass:{value:null},uHA:{value:new THREE.Vector4()},uHB:{value:new THREE.Vector4()}};
-  function terrHook(near){return function(sh){Object.assign(sh.uniforms,NUNI,SNU8);sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vGW;').replace('#include <project_vertex>','#include <project_vertex>\nvGW=transformed;');
-    let fs=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vGW;uniform vec4 uNear;uniform float uWet;uniform vec3 uGrass;uniform vec4 uHA;uniform vec4 uHB;uniform float uTm;float rAsph=0.0;float wt43=0.0;'+SN8U+'float snK8=0.0;float snW8=0.0;float snI8=0.0;\n'+GNOISE+TAS52);
+  function terrHook(near){return function(sh){Object.assign(sh.uniforms,NUNI,SNU8,{uDk:{value:doku58('zemin','rgb(128,178,128)')}});sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vGW;').replace('#include <project_vertex>','#include <project_vertex>\nvGW=transformed;');
+    let fs=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vGW;uniform vec4 uNear;uniform float uWet;uniform vec3 uGrass;uniform vec4 uHA;uniform vec4 uHB;uniform float uTm;uniform sampler2D uDk;float rAsph=0.0;float wt43=0.0;'+SN8U+'float snK8=0.0;float snW8=0.0;float snI8=0.0;\n'+GNOISE+TAS52);
     fs=fs.replace('void main() {','void main() {\nif(uHB.z>0.5){vec2 hq=vGW.xz-uHA.xy;float hu=dot(hq,uHA.zw),hv=dot(hq,uHB.xy);if(hu>-16.6&&hu<33.2&&hv>0.1&&hv<59.9)discard;}');
     if(!near)fs=fs.replace('void main() {','void main() {\nif(vGW.x>uNear.x&&vGW.x<uNear.z&&vGW.z>uNear.y&&vGW.z<uNear.w)discard;');
     fs=fs.replace('#include <map_fragment>',`#ifdef USE_MAP
@@ -10195,7 +10204,8 @@ float n1=gN(vGW.xz*0.9),n2=gN(vGW.xz*0.11+3.1),n3=gN(vGW.xz*3.7);
 texelColor.rgb*=mix(vec3(1.0),uGrass,grn);
 texelColor.rgb*=0.9+0.2*n2+grn*(0.28*(n1-0.5)+0.16*(n3-0.5))+(1.0-grn)*(0.07*(n3-0.5)+0.05*(n1-0.5));
 {float dK=1.0-smoothstep(18.0,46.0,distance(vGW,cameraPosition));if(dK>0.0){float bet=(1.0-wt43)*(1.0-grn)*(1.0-rAsph)*smoothstep(0.16,0.3,dot(texelColor.rgb,vec3(.3,.59,.11)));vec2 q=vGW.xz*vec2(0.866,0.866)+vGW.zx*vec2(0.5,-0.5);q/=0.9;vec2 fq=abs(fract(q)-0.5);float de=smoothstep(0.462,0.492,max(fq.x,fq.y));
-texelColor.rgb*=1.0-dK*bet*(0.2*de+0.1*(gH(floor(q))-0.5)+0.12*(gN(vGW.xz*14.0)-0.5));texelColor.rgb*=1.0+dK*grn*0.42*(gN(vGW.xz*vec2(17.0,13.0))-0.55);}}
+texelColor.rgb*=1.0-dK*bet*(0.2*de+0.1*(gH(floor(q))-0.5)+0.12*(gN(vGW.xz*14.0)-0.5));}float d8=distance(vGW,cameraPosition),k8=1.0-smoothstep(25.0,110.0,d8);vec3 a8=texture2D(uDk,vGW.xz*0.5).rgb,b8=texture2D(uDk,vGW.zx*0.137+0.31).rgb;float ot8=max(grn,smoothstep(0.09,0.14,texelColor.g-texelColor.b)*(1.0-rAsph)),c8=a8.b-0.5+0.7*(b8.b-0.5);
+texelColor.rgb*=1.0+ot8*c8*(0.35+0.95*k8);texelColor.rgb=mix(texelColor.rgb,texelColor.rgb*vec3(1.5,1.12,0.8),ot8*clamp((b8.b-0.5)*1.8+(n2-0.5)*0.8,0.0,0.6));texelColor.rgb*=1.0+rAsph*k8*0.7*(a8.r-0.5);}
 if(z52(vGW.xz)>0.5){float mz=(1.0-wt43)*(1.0-smoothstep(0.0,0.4,grn))*(1.0-rAsph)*smoothstep(0.09,0.14,dot(texelColor.rgb,vec3(.3,.59,.11)));if(mz>0.01)texelColor.rgb=mix(texelColor.rgb,tas52(vGW.xz,distance(vGW,cameraPosition)),mz);}
 texelColor.rgb*=1.0-0.28*uWet*rAsph;
 if(uSnA4.x+uSnA4.y+uSnA4.z>0.002){
@@ -15428,13 +15438,13 @@ vec4 texelColor=mapTexelToLinear(texture2D(map,a31u));diffuseColor*=texelColor;
       for(let y=0;y<512;y++)for(let x=0;x<512;x++){const i=(y*512+x)*4,r=R();d[i]=r<.06?205+R()*50:r<.14?40+R()*40:105+R()*60;
         /* 20×10 cm parke, şaşırtmalı; doku 1,6 m */const py=Math.floor(y/32),ox=(py%2)*32,bx=Math.floor((x+ox)/64),jx=(x+ox)%64,jy=y%32,h=((bx%8)*73+py*151)%97/97;d[i+1]=(jx<3||jy<3)?70+R()*18:158+h*52+R()*16;d[i+2]=128;d[i+3]=255}
       g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Math.min(8,ANI);return t}
-    function malz(){const m=std({color:0xffffff,vertexColors:true,roughness:.92}),t=doku();m.userData.sn8='kal';m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,SNU8,{uWet:NUNI.uWet,uDk:{value:t}});
+    function malz(){const m=std({color:0xffffff,vertexColors:true,roughness:.92}),t=doku58('zemin','rgb(128,178,128)');m.userData.sn8='kal';m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,SNU8,{uWet:NUNI.uWet,uDk:{value:t}});
         sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aS;varying vec2 vS;varying vec3 vGW;').replace('#include <project_vertex>','#include <project_vertex>\nvGW=transformed;vS=aS;');
         sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vS;varying vec3 vGW;uniform float uWet;uniform sampler2D uDk;'+SN8U+'float k42s=0.0;float k42a=0.0;\n'+GNOISE+TAS52).replace('#include <color_fragment>',`#include <color_fragment>
 {float n1=gN(vGW.xz*0.9),n2=gN(vGW.xz*0.11+3.1);vec3 c=diffuseColor.rgb;
-if(vS.x<0.5){float g1=texture2D(uDk,vGW.xz*0.55).r,g2=texture2D(uDk,vGW.zx*0.13+0.37).r;c*=0.86+0.2*n2+0.1*(n1-0.5);c*=0.62+0.52*g1+0.24*g2;
+if(vS.x<0.5){float g1=texture2D(uDk,vGW.xz*0.25).r*0.55+texture2D(uDk,vGW.zx*0.71).r*0.45,g2=texture2D(uDk,vGW.zx*0.043+0.37).r;c*=0.86+0.2*n2+0.1*(n1-0.5);c*=0.62+0.52*g1+0.24*g2;
 float ck=abs(gN(vGW.xz*0.55+9.0)-0.5);c*=1.0-0.3*(1.0-smoothstep(0.0,0.012,ck))*step(0.55,gN(vGW.xz*0.05+2.0));k42a=1.0;}
-else if(vS.x<1.75){float g=texture2D(uDk,vGW.xz*0.625).g;if(z52(vGW.xz)>0.5){c=tas52(vGW.xz,distance(vGW,cameraPosition));g=0.72;}else c*=(0.42+0.82*g)*(0.88+0.2*n2+0.1*(n1-0.5));
+else if(vS.x<1.75){float g=texture2D(uDk,vGW.xz*0.521).g;if(z52(vGW.xz)>0.5){c=tas52(vGW.xz,distance(vGW,cameraPosition));g=0.72;}else c*=(0.42+0.82*g)*(0.88+0.2*n2+0.1*(n1-0.5));
 if(vS.x>1.25&&vS.y>0.62&&vS.y<0.96)c=vec3(0.52,0.34,0.05)*(0.6+0.55*g);
 if(vS.y<0.17)c=vec3(0.46,0.45,0.42)*(0.9+0.18*n1);c*=1.0-0.35*(1.0-smoothstep(0.0,0.02,abs(vS.y-0.18)));}
 else if(vS.x>4.5)c*=0.55+0.9*gN(vGW.xz*9.0+vGW.y*7.0);
@@ -15976,7 +15986,7 @@ if(f>0.05){a=max(step(abs(v-0.80),0.03),step(abs(v-0.10),0.03));a=max(a,step(mod
      Merkezin dizileri (G yollar, B binalar, A alanlar, TR ağaçlar) yedek kapasiteyle büyütülür; karo yaklaşınca sonuna yazılır, uzaklaşınca silinir.
      Böylece cephe, balkon, dükkân, kaldırım, trafik, yaya, lamba, köprü ve çarpışma merkezdeki kodla çalışır.
      Yükseklik: Copernicus (40° K'nin güneyi), kuzeyde ve batı ucunda OSM ele etiketlerinden enterpole (yaklaşık), 250 m ızgara. */
-  const KAP56={n:15500,e:21500,p:62000,j:43000,b:27000,bp:128000,a:3400,ap:39000,t:70000,bl:420};
+  const KAP56={n:15500,e:21500,p:62000,j:43000,b:31500,bp:152000,a:3400,ap:39000,t:70000,bl:420};
   function havuz56(t0,cap){const u=[];return {t0,cap,al(n){let s=t0;for(let i=0;i<=u.length;i++){const l=i<u.length?u[i][0]:t0+cap;if(l-s>=n){u.splice(i,0,[s,n]);return s}if(i<u.length)s=u[i][0]+u[i][1]}return -1},bos(s){const i=u.findIndex(q=>q[0]===s);if(i>=0)u.splice(i,1)}}}
   GE.T=new Map();GE.D=new Map();GE.tw=new Map();GE.gid=new Map();GE.bb=new Map();GE.ks=[];GE.t=0;GE.ov=null;GE.bek=null;GE.say={kur:0,ms:0,mx:0};
   GE.Bd=()=>B;
@@ -16097,7 +16107,7 @@ if(f>0.05){a=max(step(abs(v-0.80),0.03),step(abs(v-0.10),0.03));a=max(a,step(mod
       const p=B.p0[k],X=B.px[p],Z=B.pz[p],l=Math.hypot(X-cx,Z-cz)||1,h=clamp(18+w*.95,20,62),q=1+1.1/l;O.position.set(cx+(X-cx)*q,B.gmin[k]-.4,cz+(Z-cz)*q);O.scale.set(h*.55+6,h,h*.55+6);O.updateMatrix();for(const m of [M.mn,M.kl,M.al])m.setMatrixAt(i,O.matrix)});
     for(const k in CM56.m){const m=CM56.m[k];m.count=L.length;m.visible=L.length>0;m.instanceMatrix.needsUpdate=true}}
   /* ---- uzak zemin: parçalı, arazi örtüsüyle boyalı ---- */
-  GE.uzak=()=>{const F=GE.F,g=W.M.gen,lu=new Uint8Array(W.M.genB,g.idx.lu[1],g.idx.lu[2]),[LX,LZ,LS,LW,LH]=g.lu,[c,gc]=cvs(LW,LH),im=gc.createImageData(LW,LH),D=im.data,CL=[[184,170,126],[186,178,158],[178,172,162],[92,112,70],[138,156,96],[84,132,160]];
+  GE.uzak=()=>{const F0=GE.F,F=F0.gs<200?{x0:F0.x0,z0:F0.z0,gs:F0.gs*2,nx:(F0.nx-1>>1)+1,nz:(F0.nz-1>>1)+1}:F0,g=W.M.gen,lu=new Uint8Array(W.M.genB,g.idx.lu[1],g.idx.lu[2]),[LX,LZ,LS,LW,LH]=g.lu,[c,gc]=cvs(LW,LH),im=gc.createImageData(LW,LH),D=im.data,CL=[[184,170,126],[186,178,158],[178,172,162],[92,112,70],[138,156,96],[84,132,160]];
     for(let j=0;j<LH;j++)for(let i=0;i<LW;i++){const q=j*LW+i,C=CL[lu[q]]||CL[0],n=(dh(i,j,569)-.5)*22,h=GE.th(LX+(i+.5)*LS,LZ+(j+.5)*LS),d=h>260?clamp((h-260)/300,0,1)*16:0;D[q*4]=C[0]+n-d;D[q*4+1]=C[1]+n-d*.7;D[q*4+2]=C[2]+n-d*.3;D[q*4+3]=255}
     gc.putImageData(im,0,0);GE.luC=c;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(4,ANI||1);const mt=std({map:t,roughness:1,polygonOffset:true,polygonOffsetFactor:5,polygonOffsetUnits:10});mt.onBeforeCompile=sh=>{sh.uniforms.uOv=NUNI.uOv;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vO56;').replace('#include <project_vertex>','#include <project_vertex>\nvO56=transformed;');sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vO56;uniform vec4 uOv;').replace('void main() {','void main() {\nif(vO56.x>uOv.x+60.&&vO56.x<uOv.z-60.&&vO56.z>uOv.y+60.&&vO56.z<uOv.w-60.)discard;')};
     const N=16,S=F.gs,G2=new THREE.Group();G2.userData.ph='k';const X0=W.X0,X1=W.X1,Z0=W.Z0,Z1=W.Z1,H=(i,j)=>{i=clamp(i,0,F.nx-1);j=clamp(j,0,F.nz-1);const x=F.x0+i*S,z=F.z0+j*S,din=Math.min(x-X0,X1-x,z-Z0,Z1-z);return GE.th(x,z)-(din>-1?3+9*a31sm(40,160,din):0)};
@@ -16258,7 +16268,7 @@ if(f>0.05){a=max(step(abs(v-0.80),0.03),step(abs(v-0.10),0.03));a=max(a,step(mod
 {const wb=$('worldB');try{store.set('ank-world','real')}catch(e){}{const w8=$('world8');if(w8)w8.style.display='none';if(wb)wb.style.display='none'}
   if(REAL){const h=$('ovH'),p=$('ovP'),u=$('ovU'),n=$('ovN');if(h)h.textContent='Ankara Turu';
     if(p)p.textContent='Ankara\'nın gerçek sokakları, binaları ve tepeleriyle 1:1 Çankaya; Esenboğa ve Oran da haritada. Yürüyerek, arabayla, motorla, bisikletle, helikopterle ya da uçakla gez.';
-    if(u)u.innerHTML=[...(GUV.on?['<b>Hafif kip:</b> önceki açılış yarıda kaldığı için oyun bu kez daha hafif ayarla açıldı. Bir sonraki açılışta normale döner.']:[]),'<b>Yeni · Bütün Ankara:</b> Sincan, Etimesgut, Batıkent, Keçiören, Mamak, Gölbaşı, Çayyolu, Pursaklar ve aradaki bütün semtler gerçek sokakları ve binalarıyla haritada. Araçla git ya da Menü → Mekânlar → Ankara ilçeleri.',
+    if(u)u.innerHTML=[...(GUV.on?['<b>Hafif kip:</b> önceki açılış yarıda kaldığı için oyun bu kez daha hafif ayarla açıldı. Bir sonraki açılışta normale döner.']:[]),'<b>Yeni · Gerçek yükseklikler:</b> bina katları ve tepeler uydu verisinden; yol, kaldırım, çim, tuğla ve kiremit gerçek fotoğraf dokularıyla. Haritada eksik 57 bin bina eklendi.','<b>Bütün Ankara:</b> Sincan, Etimesgut, Batıkent, Keçiören, Mamak, Gölbaşı, Çayyolu, Pursaklar ve aradaki bütün semtler gerçek sokakları ve binalarıyla haritada. Araçla git ya da Menü → Mekânlar → Ankara ilçeleri.',
       '<b>Yeni · Başka şehirler:</b> Esenboğa’da uçağa bin, kalkışı izle; İstanbul, İzmir, Antalya, Kapadokya ve Trabzon’a git. Vapur, tekne ve balon turu var.',
       '<b>Yeni · İki mod:</b> Serbest mod ve beş bölümlük Hikâye modu. Değiştirmek için Menü → Ayarlar → Mod.',
       '<b>Yeni · Dükkânlar:</b> sokaktaki bütün dükkânlara gir, alışveriş yap, kurye işi al. Eczaneden ilaç sağlığını artırır.',
@@ -16289,7 +16299,7 @@ if(f>0.05){a=max(step(abs(v-0.80),0.03),step(abs(v-0.10),0.03));a=max(a,step(mod
       '<b>Gerçek harita:</b> OpenStreetMap\'ten 30 bin bina, 9 bin yol, parklar ve ağaçlar; uydu kotlarıyla yokuşlar (Kızılay 863 m, Atakule 1.072 m). Harita dışındaki Ankara uzak arazi olarak görünür.',
       '<b>Ulaşım:</b> araç trafiği tek yönlere ve ışıklara uyar; metro, Başkentray, YHT, ana hat trenleri, EGO otobüsleri, dolmuş ve taksi. Menü → Navigasyon: gerçek sokaklardan yol tarifi.',
       '<b>Hayat ve hikâye:</b> evin Hava Sokağı No: 7\'de; market, banka, AVM, hamam, opera, havuz, galeri, polis ve hastane; mahalle ve komşular; hikâye Bölüm 1–2; takvim, hava ve kış.'].map(t=>'<li>'+t+'</li>').join('');
-    if(n)n.textContent='Veri: © OpenStreetMap katkıcıları (ODbL) · Copernicus DEM GLO-30 (© DLR, Airbus). Bina yükseklikleri çoğunlukla kat sayısından tahmini; Esenboğa, Altınoran ve Güneypark\'taki yapılar temsilîdir, Oran\'ın konumu yaklaşıktır.'}}
+    if(n)n.textContent='Veri: © OpenStreetMap katkıcıları (ODbL) · Copernicus WorldDEM-30 verisiyle üretildi (© DLR e.V. 2010-2014, © Airbus Defence and Space GmbH 2014-2018; COPERNICUS, Avrupa Birliği ve ESA) · Bina yükseklikleri: GlobalBuildingAtlas, TU München (CC BY-NC 4.0), uydu tahmini · Dokular: Poly Haven (CC0). Ticari olmayan oyun. Esenboğa, Altınoran ve Güneypark\'taki yapılar temsilîdir, Oran\'ın konumu yaklaşıktır.'}}
 function choose(title,opts){const el=$('choice');el.innerHTML='';const h=document.createElement('strong');h.textContent=title;el.appendChild(h);
   opts.concat([{l:'Kapat',f:null}]).forEach(o=>{const b=document.createElement('button');b.textContent=o.l;if(!o.f)b.className='x';b.onclick=()=>{el.classList.remove('on');if(o.f)o.f()};el.appendChild(b)});el.classList.add('on')}
 function vendAction(feet){let best=null,bd=2.3;for(const v of VEND){if(Math.abs(feet-v.y)>1.6)continue;const d=Math.hypot(P.x-v.x,P.z-v.z);if(d<bd){bd=d;best=v}}if(!best)return null;const v=best;
